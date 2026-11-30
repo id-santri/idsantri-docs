@@ -1,0 +1,19 @@
+meta {
+  name: update otp
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{url_admin}}/ugt/gt/186/otp
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}
