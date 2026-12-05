@@ -5,7 +5,7 @@ meta {
 }
 
 put {
-  url: {{url_ugt_gt}}/laporan/10
+  url: {{url_ugt_gt}}/laporan/1
   body: json
   auth: inherit
 }
@@ -16,41 +16,48 @@ headers {
 
 body:json {
   {
-    "config_id": "1447-1448-01",
-    "wali_kelas": [
+    "config_id": "1447-1448-11",
+    // array of objects
+    "diniyah_mengajar": [
       {
-       "tingkat": "Ibtidaiyah",
-       "kelas": "1"
-      }
-    ],
-    "guru_fan": [
-      {
-        "tingkat": "Tsanawiyah",
-        "kelas": "1"
-      },
-      {
+        "id": 11,
+        "status": "Wali Kelas",
         "tingkat": "Ibtidaiyah",
-        "kelas": "4"
+        "kelas": "6",
+        "sex_murid": "Laki-Laki"
       }
     ],
-    "absen": {
-      "sakit": 2,
+    // object
+    "diniyah_bisyarah": {
+      "nominal": 1000,
+      "tgl_terima": "2026-12-22",
+      "tepat_waktu": true
+    },
+    // array of objects | null
+    "formal_mengajar": null,
+    // object | null
+    "formal_bisyarah": null,
+      // object | null
+    "kegiatan_tambahan": {
+      "quran":"ya"
+    },
+    // object
+    "fasilitas": {
+      "mck": 1,
+      "kamar": 3
+    },
+    // object
+    "hubungan": {
+      "pjgt": "3",
+      "guru": 3
+    },
+    // object 
+    "absensi": {
+      "sakit": 0,
       "izin": 3
     },
-    "kegiatan": {
-      "quran": "ya",
-      "kitab": "tidak"
-    },
-    "hubungan": {
-      "guru": "baik",
-      "pjgt": "baik"
-    },
-    "bisyarah": {
-      "nominal": 1000,
-      "tepat_waktu": true,
-      "tgl_terima": "2023-12-12"
-    },
-    "usul_saran": "Kondisi kegiatan belajar mengajar berjalan kondusif."
+    // string long text
+    "catatan": "Mati lampu berhari-hari"
   }
 }
 

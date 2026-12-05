@@ -16,57 +16,64 @@ headers {
 
 body:json {
   {
-    "config_id": "1447-1448-01",
-  
+    "config_id": "1447-1448-11",
     // array of objects
-    "wali_kelas": [
+    "diniyah_mengajar": [
       {
+        "id": 11,
+        "status": "Wali Kelas",
         "tingkat": "Ibtidaiyah",
         "kelas": "6",
-        "sex_murid":"Laki-Laki"
+        "sex_murid": "Laki-Laki"
       }
     ],
-    
-    // array of objects
-    "guru_fan": [
-      {
-        "tingkat": "Tsanawiyah",
-        "kelas": "1",
-        "sex_murid":"Perempuan"
-      },
-      {
-        "tingkat": "Ibtidaiyah",
-        "kelas": "4",
-        "sex_murid":"Campuran"
-      }
-    ],
-    
     // object
-    "absen": {
+    "diniyah_bisyarah": {
+      "nominal": 1000,
+      "tgl_terima": "2026-12-22",
+      "tepat_waktu": true
+    },
+    // array of objects | null
+    "formal_mengajar": [
+      {
+        "id": 12,
+        "status": "Guru Mapel",
+        "tingkat": "SMP Sederajat",
+        "kelas": "12",
+        "sex_murid": "Campuran"
+      }
+    ],
+    // object | null
+    "formal_bisyarah": {
+      "nominal": 1000,
+      "tgl_terima": "2026-12-22",
+      "tepat_waktu": true
+    },
+    // object | null
+    "kegiatan_tambahan": {
+      "quran": "Ya",
+      "kitab": "Tidak",
+      "imam_maktubah": "Tidak",
+      "imam_jumat": "Ya"
+    },
+    // object
+    "fasilitas": {
+      "mck": 1,
+      "kamar": 3,
+      "makan":5
+    },
+    // object
+    "hubungan": {
+      "pjgt": 4,
+      "guru": 3
+    },
+    // object 
+    "absensi": {
       "sakit": 1,
       "izin": 3
     },
-    
-    // object
-    "kegiatan": {
-      "quran": "ya",
-      "kitab": "tidak"
-    },
-    
-    // object
-    "hubungan": {
-      "pjgt": "baik",
-      "guru": "baik"
-    },
-  
-    // object
-    "bisyarah": {
-      "nominal": 1000,
-      "tepat_waktu": true,
-      "tgl_terima":"2026-12-22"
-    },
-    
-    "usul_saran": "Kondisi kegiatan belajar mengajar berjalan kondusif."
+    // string long text
+    "catatan": "Terdapat insiden kekerasan kepada guru"
   }
 }
 
