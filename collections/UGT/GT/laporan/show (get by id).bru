@@ -16,29 +16,29 @@ headers {
 
 docs {
   # Detail Laporan GT Berdasarkan ID
-  
+
   Mengambil rincian data laporan bulanan yang pernah dikirimkan oleh GT berdasarkan ID record laporan (`ugt_laporan_gt.id`).
-  
+
   ## Cara Menggunakan di Bruno
-  
+
   1. Pastikan variabel `token_ugt_gt` berisi token JWT GT yang valid.
   2. Dapatkan ID laporan dari hasil request `index (get all)` (kolom `data.laporan[].id`).
   3. Ganti angka ID pada path URL (`/laporan/:id`), misalnya `/laporan/7`.
   4. Kirim request `GET`.
-  
+
   ## Request
-  
+
   - **Method**: `GET`
   - **URL**: `{{url_ugt_gt}}/laporan/:id`
   - **Auth**: Bearer token (`token_ugt_gt`) via inherit
   - **Headers**:
     - `Accept: application/json`
   - **Body**: Tidak ada
-  
+
   ## Respons Berhasil
-  
+
   Status: `200 OK`
-  
+
   ```json
   {
     "error": false,
@@ -47,63 +47,62 @@ docs {
     "data": {
       "laporan": {
         "id": 7,
-        "config_id": "1447-1448-03",
+        "config_id": "1447-1448-11",
         "gt_id": 189,
-        "wali_kelas": [
+        "diniyah_mengajar": [
           {
+            "id": 11,
+            "status": "Wali Kelas",
             "tingkat": "Ibtidaiyah",
-            "kelas": "6"
+            "kelas": "6",
+            "sex_murid": "Laki-Laki"
           }
         ],
-        "guru_fan": [
-          {
-            "tingkat": "Tsanawiyah",
-            "kelas": "1"
-          },
-          {
-            "tingkat": "Ibtidaiyah",
-            "kelas": "4"
-          }
-        ],
-        "sex_murid": "Perempuan",
-        "absen": {
-          "sakit": 1,
-          "izin": 3
-        },
-        "kegiatan": {
-          "quran": "ya",
-          "kitab": "tidak"
-        },
-        "hubungan": {
-          "guru": "baik",
-          "pjgt": "baik"
-        },
-        "bisyarah": {
-          "nominal": -1000,
+        "diniyah_bisyarah": {
+          "nominal": 1000,
+          "tgl_terima": "2026-12-22",
           "tepat_waktu": true
         },
-        "usul_saran": "Koreksi data usulan dan catatan kegiatan lapangan.",
-        "created_at": "2025-09-01T08:00:00.000000Z",
+        "formal_mengajar": null,
+        "formal_bisyarah": null,
+        "kegiatan_tambahan": {
+          "quran": "ya"
+        },
+        "fasilitas": {
+          "mck": 1,
+          "kamar": 3
+        },
+        "hubungan": {
+          "pjgt": 3,
+          "guru": 3
+        },
+        "absensi": {
+          "sakit": 0,
+          "izin": 3
+        },
+        "catatan": "Koreksi data usulan dan catatan kegiatan lapangan.",
+        "created_at": "2026-12-05T08:00:00.000000Z",
         "locked": false
       }
     }
   }
   ```
-  
+
   ### Penjelasan Struktur Data
-  
-  - `wali_kelas`: Array of object berisi tingkat dan kelas di mana GT menjabat sebagai wali kelas.
-  - `guru_fan`: Array of object berisi tingkat dan kelas untuk mata pelajaran (fan) yang diajar.
-  - `sex_murid`: Jenis kelamin murid yang diajar (`"Laki-Laki"` atau `"Perempuan"`).
-  - `absen`: Object key-value rekap absensi ketidakhadiran santri/murid (contoh: `sakit`, `izin`, dan alasan lainnya).
-  - `kegiatan`: Object key-value status pelaksanaan kegiatan (Al-Qur'an, Kitab, atau kegiatan lainnya).
-  - `hubungan`: Object key-value evaluasi hubungan sosial GT dengan guru, PJGT, atau pihak terkait.
-  - `bisyarah`: Object key-value informasi nominal dan ketepatan waktu bisyarah (honorarium).
-  - `usul_saran`: Catatan usulan dan saran dari GT ke pihak pesantren.
+
+  - `diniyah_mengajar`: Array of object penugasan mengajar diniyah (`id`, `status`, `tingkat`, `kelas`, dan key tambahan opsional).
+  - `diniyah_bisyarah`: Object rincian bisyarah diniyah (`nominal`, `tgl_terima`, dan key tambahan opsional).
+  - `formal_mengajar`: Array of object penugasan mengajar formal (atau `null`).
+  - `formal_bisyarah`: Object rincian bisyarah formal (atau `null`).
+  - `kegiatan_tambahan`: Object key-value status pelaksanaan kegiatan tambahan (atau `null`).
+  - `fasilitas`: Object key-value penilaian fasilitas (integer 1–5).
+  - `hubungan`: Object key-value evaluasi hubungan sosial GT (integer 1–5).
+  - `absensi`: Object key-value rekap absensi (integer 0–31).
+  - `catatan`: Catatan atau kendala lapangan dari GT (atau `null`).
   - `locked`: Status apakah periode laporan ini sudah terkunci atau masih bisa diedit.
-  
+
   ## Respons Gagal & Penanganannya
-  
+
   - **`401 Unauthorized`**: Token tidak valid atau sesi login kedaluwarsa.
   - **`403 Forbidden`**:
     - `Data laporan bukan milik Anda.` &mdash; Record laporan dengan ID tersebut ada, namun milik GT lain. GT dilarang melihat laporan milik orang lain.

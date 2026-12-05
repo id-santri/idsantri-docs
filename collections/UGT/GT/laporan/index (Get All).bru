@@ -17,7 +17,7 @@ headers {
 docs {
   # Daftar Laporan Bulanan GT
 
-  Mengambil daftar seluruh jadwal konfigurasi laporan bulanan untuk tahun ajaran GT yang sedang login, lengkap dengan status apakah GT sudah mengisi laporan tersebut atau belum, serta status apakah periode laporan masih dibuka atau sudah terkunci (`locked`).
+  Mengambil daftar seluruh jadwal konfigurasi laporan bulanan untuk tahun ajaran GT yang sedang login (diurutkan berdasarkan `laporan_ke`), lengkap dengan status apakah GT sudah mengisi laporan tersebut atau belum, serta status apakah periode laporan masih dibuka atau sudah terkunci (`locked`).
 
   ## Cara Menggunakan di Bruno
 
@@ -26,7 +26,7 @@ docs {
   3. Kirim request `GET`. Tidak memerlukan query parameter maupun body.
   4. Amati array pada `data.laporan`:
      - Jika item memiliki `id: null`, artinya GT **belum mengisi** laporan untuk bulan/konfigurasi tersebut.
-     - Jika item memiliki `id: 123` (angka), artinya GT **sudah mengisi** laporan. Simpan nilai `id` tersebut jika ingin melihat detail (`show`), mengedit (`update`), atau menghapus (`destroy`).
+     - Jika item memiliki `id: 10` (angka), artinya GT **sudah mengisi** laporan. Simpan nilai `id` tersebut jika ingin melihat detail (`show`), mengedit (`update`), atau menghapus (`destroy`).
      - Jika `locked: true`, periode pengisian laporan sudah ditutup dan tidak dapat dimodifikasi.
 
   ## Request
@@ -54,18 +54,22 @@ docs {
           "config_id": "1447-1448-01",
           "th_ajaran_h": "1447-1448",
           "bulan": 1,
-          "tgl_lapor": "2025-08-15 10:30:00",
+          "laporan_ke": 1,
+          "tgl_lapor": "2025-08-15T10:30:00+00:00",
           "locked": true,
-          "gt_id": 189
+          "gt_id": 189,
+          "bulan_hijri": "Muharram"
         },
         {
           "id": null,
           "config_id": "1447-1448-02",
           "th_ajaran_h": "1447-1448",
           "bulan": 2,
+          "laporan_ke": 2,
           "tgl_lapor": null,
           "locked": false,
-          "gt_id": 189
+          "gt_id": 189,
+          "bulan_hijri": "Shafar"
         }
       ]
     }
@@ -79,13 +83,15 @@ docs {
   | `id` | Integer / Null | ID record laporan yang sudah diisi (`ugt_laporan_gt.id`). Bernilai `null` jika GT belum mengisi. |
   | `config_id` | String | Kode konfigurasi periode laporan (FK ke `ugt_laporan_config.id`). |
   | `th_ajaran_h` | String | Tahun ajaran hijriah penugasan GT (contoh: `1447-1448`). |
-  | `bulan` | Integer | Urutan bulan laporan (1 s/d 12). |
-  | `tgl_lapor` | String / Null | Timestamp waktu laporan dibuat. `null` jika belum diisi. |
-  | `locked` | Boolean | `true` jika jadwal laporan sudah ditutup (tidak bisa tambah/edit/hapus), `false` jika masih terbuka. |
+  | `bulan` | Integer | Nomor bulan hijriah (1 s/d 12). |
+  | `laporan_ke` | Integer | Urutan keaktifan/periode laporan pada tahun ajaran tersebut. |
+  | `tgl_lapor` | String (ISO 8601) / Null | Timestamp waktu laporan dibuat (`created_at`). `null` jika belum diisi. |
+  | `locked` | Boolean | `true` jika jadwal laporan di luar rentang `start`–`end` (tidak bisa tambah/edit/hapus), `false` jika masih terbuka. |
   | `gt_id` | Integer | ID GT yang sedang login. |
+  | `bulan_hijri` | String | Nama bulan hijriah (contoh: `Muharram`, `Shafar`). |
 
   ## Respons Gagal & Penanganannya
 
   - **`401 Unauthorized`**: Token Bearer tidak ada, tidak valid, atau sudah kedaluwarsa. Lakukan login ulang melalui folder `guest`.
-  - **`404 Not Found`**: GT pada token tidak ditemukan di database atau tidak memiliki tahun ajaran aktif.
+  - **`404 Not Found`**: GT pada token tidak ditemukan di tabel `ugt_gt`.
 }

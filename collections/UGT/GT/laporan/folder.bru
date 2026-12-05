@@ -19,14 +19,14 @@ docs {
   ## Konsep & Aturan Bisnis Laporan GT
 
   ### 1. Autentikasi & Kepemilikan Laporan
-  - Identitas GT didapatkan secara otomatis dari klaim `sub.gt_id` pada JWT token. Client **tidak perlu** mengirimkan `gt_id` pada payload maupun URL.
+  - Identitas GT didapatkan secara otomatis dari klaim `sub.gt_id` pada JWT token. Client **tidak perlu** mengirimkan `gt_id` pada payload maupun URL (bila dikirim, tetap ditimpa nilai JWT).
   - Seorang GT **hanya berhak** mengakses, mengedit, dan menghapus laporan miliknya sendiri. Mengakses ID laporan milik GT lain akan menghasilkan response `403 Forbidden` (`Data laporan bukan milik Anda.`).
 
   ### 2. Konfigurasi Laporan Bulanan (`config_id`)
   - Admin menentukan kalender jadwal laporan bulanan melalui konfigurasi laporan (`ugt_laporan_config`).
   - Setiap periode laporan memiliki kode unik, misalnya: `1447-1448-01` (Tahun ajaran 1447-1448, Bulan ke-1).
   - Satu GT **hanya boleh mengirimkan 1 laporan** untuk setiap konfigurasi (`config_id`). Mengirimkan laporan kedua pada konfigurasi yang sama akan ditolak dengan `409 Conflict` (`Anda sudah mengisi laporan sebelumnya.`).
-  - Tahun ajaran konfigurasi (`th_ajaran_h`) harus sama persis dengan tahun ajaran penugasan GT. Jika berbeda, sistem menolak dengan `422 Unprocessable Entity`.
+  - Tahun ajaran konfigurasi (`th_ajaran_h`) harus sama persis dengan tahun ajaran penugasan GT. Jika berbeda, sistem menolak dengan `422 Unprocessable Entity` (`Tahun ajaran GT dan konfigurasi laporan tidak sesuai.`).
 
   ### 3. Status Terkunci (`locked`)
   - Setiap konfigurasi laporan memiliki rentang waktu pengisian: `start` s/d `end`.
@@ -34,16 +34,19 @@ docs {
   - Laporan yang berstatus terkunci **tidak dapat dibuat, diubah, maupun dihapus** (mengembalikan `403 Forbidden` dengan pesan `Laporan sudah terkunci.`).
 
   ### 4. Struktur Data Laporan GT
-  Data laporan bulanan (`store` dan `update`) menggunakan format JSON dengan struktur:
-  - `config_id` (String): Kode konfigurasi periode laporan (contoh: `"1447-1448-03"`).
-  - `wali_kelas` (Array of Objects): Penugasan wali kelas (`[{"tingkat": "Ibtidaiyah", "kelas": "6"}]`).
-  - `guru_fan` (Array of Objects): Pengampu mata pelajaran (`[{"tingkat": "Tsanawiyah", "kelas": "1"}]`).
-  - `sex_murid` (String): Jenis kelamin murid (`"Laki-Laki"` atau `"Perempuan"`).
-  - `absen` (Object): Rekap absensi ketidakhadiran murid format key-value (`{"sakit": 1, "izin": 3}`).
-  - `kegiatan` (Object): Status pelaksanaan kegiatan format key-value (`{"quran": "ya", "kitab": "tidak"}`).
-  - `hubungan` (Object): Evaluasi hubungan sosial GT format key-value (`{"guru": "baik", "pjgt": "baik"}`).
-  - `bisyarah` (Object): Rincian honorarium/bisyarah format key-value (`{"nominal": -1000, "tepat_waktu": true}`).
-  - `usul_saran` (String): Catatan usulan dan evaluasi lapangan dari GT.
+  Data laporan bulanan (`store` dan `update`) menggunakan format JSON sesuai `UgtLaporanGt::rules()`:
+  - `config_id` (String, wajib): Kode konfigurasi periode laporan (contoh: `"1447-1448-11"`).
+  - `diniyah_mengajar` (Array of Objects, wajib): Daftar penugasan mengajar diniyah. Tiap item berupa object asosiatif dengan field wajib `id`, `status` (string), `tingkat` (string), `kelas` (string), serta field tambahan opsional (misal `sex_murid`).
+  - `diniyah_bisyarah` (Object, wajib): Rincian bisyarah diniyah berupa object asosiatif dengan field wajib `nominal` (integer `>= 0`) dan `tgl_terima` (tanggal valid), serta field tambahan opsional (misal `tepat_waktu`).
+  - `formal_mengajar` (Array of Objects | Null, opsional): Daftar penugasan mengajar formal. Tiap item mengikuti struktur `diniyah_mengajar`.
+  - `formal_bisyarah` (Object | Null, opsional): Rincian bisyarah formal berupa object asosiatif dengan `nominal` (integer `>= 0`, nullable) dan `tgl_terima` (tanggal valid, nullable), serta field tambahan opsional.
+  - `kegiatan_tambahan` (Object | Null, opsional): Status pelaksanaan kegiatan tambahan dalam bentuk object key-value bebas (`{"quran": "Ya", "kitab": "Tidak"}`), seluruh nilai bertipe string.
+  - `fasilitas` (Object, wajib): Penilaian kondisi fasilitas dalam bentuk object key-value bebas (`{"mck": 1, "kamar": 3}`), seluruh nilai integer rentang `1`–`5`.
+  - `hubungan` (Object, wajib): Evaluasi hubungan sosial GT dalam bentuk object key-value bebas (`{"pjgt": 4, "guru": 3}`), seluruh nilai integer rentang `1`–`5`.
+  - `absensi` (Object, wajib): Rekap absensi dalam bentuk object key-value bebas (`{"sakit": 1, "izin": 3}`), seluruh nilai integer rentang `0`–`31`.
+  - `catatan` (String | Null, opsional): Catatan atau kendala lapangan dari GT.
+
+  > Catatan: Field bertipe object (`diniyah_bisyarah`, `formal_bisyarah`, `kegiatan_tambahan`, `fasilitas`, `hubungan`, `absensi`, serta tiap item `diniyah_mengajar.*` / `formal_mengajar.*`) wajib berupa JSON object asosiatif, bukan array/list numerik. Pada field wildcard (`kegiatan_tambahan`, `fasilitas`, `hubungan`, `absensi`), nama key bebas ditentukan oleh frontend selama tipe dan rentang nilainya sesuai aturan.
 
   ## Alur Kerja Pengisian Laporan oleh GT
 
@@ -76,7 +79,7 @@ docs {
   | Request | Method | Endpoint | Kegunaan | Body |
   | --- | --- | --- | --- | --- |
   | `index (get all)` | `GET` | `/ugt/gt/laporan` | Menampilkan seluruh daftar periode laporan tahun ajaran aktif beserta status pengisian dan status kunci (`locked`). | Tidak ada |
-  | `show(get by id)` | `GET` | `/ugt/gt/laporan/:id` | Menampilkan detail lengkap satu record laporan milik GT berdasarkan ID laporan. | Tidak ada |
+  | `show (get by id)` | `GET` | `/ugt/gt/laporan/:id` | Menampilkan detail lengkap satu record laporan milik GT berdasarkan ID laporan. | Tidak ada |
   | `store (create laporan)` | `POST` | `/ugt/gt/laporan` | Mengirim data laporan bulanan baru untuk konfigurasi periode tertentu. | JSON data laporan |
   | `update (update laporan by id)` | `PUT` | `/ugt/gt/laporan/:id` | Memperbarui isi data laporan yang sudah pernah dikirim. | JSON data laporan |
   | `destroy (delete Laporan by id)` | `DELETE` | `/ugt/gt/laporan/:id` | Menghapus record laporan bulanan yang telah dikirim. | Tidak ada |

@@ -17,7 +17,6 @@ headers {
 body:json {
   {
     "config_id": "1447-1448-11",
-    // array of objects
     "diniyah_mengajar": [
       {
         "id": 11,
@@ -27,13 +26,11 @@ body:json {
         "sex_murid": "Laki-Laki"
       }
     ],
-    // object
     "diniyah_bisyarah": {
       "nominal": 1000,
       "tgl_terima": "2026-12-22",
       "tepat_waktu": true
     },
-    // array of objects | null
     "formal_mengajar": [
       {
         "id": 12,
@@ -43,82 +40,77 @@ body:json {
         "sex_murid": "Campuran"
       }
     ],
-    // object | null
     "formal_bisyarah": {
       "nominal": 1000,
       "tgl_terima": "2026-12-22",
       "tepat_waktu": true
     },
-    // object | null
     "kegiatan_tambahan": {
       "quran": "Ya",
       "kitab": "Tidak",
       "imam_maktubah": "Tidak",
       "imam_jumat": "Ya"
     },
-    // object
     "fasilitas": {
       "mck": 1,
       "kamar": 3,
-      "makan":5
+      "makan": 5
     },
-    // object
     "hubungan": {
       "pjgt": 4,
       "guru": 3
     },
-    // object 
     "absensi": {
       "sakit": 1,
       "izin": 3
     },
-    // string long text
     "catatan": "Terdapat insiden kekerasan kepada guru"
   }
 }
 
 docs {
   # Membuat / Mengirim Laporan Bulanan Baru
-  
+
   Mengirimkan record laporan bulanan baru untuk konfigurasi periode tertentu (`config_id`). Identitas GT diambil secara otomatis dari Bearer token.
-  
+
   ## Cara Menggunakan di Bruno
-  
+
   1. Jalankan `index (get all)` terlebih dahulu untuk melihat daftar periode laporan yang tersedia.
   2. Pilih `config_id` yang memiliki `id: null` (belum diisi) dan `locked: false` (periode aktif/belum terkunci).
   3. Masukkan `config_id` dan data formulir laporan pada Body JSON.
   4. Kirim request `POST`.
   5. Jika berhasil (`201 Created`), ID laporan baru akan dikembalikan pada respons.
-  
+
   ## Request
-  
+
   - **Method**: `POST`
   - **URL**: `{{url_ugt_gt}}/laporan`
   - **Auth**: Bearer token (`token_ugt_gt`) via inherit
   - **Headers**:
     - `Accept: application/json`
     - `Content-Type: application/json`
-  
+
   ### Aturan Validasi Field Body
-  
+
   | Field | Tipe | Wajib? | Keterangan & Validasi |
   | --- | --- | --- | --- |
-  | `config_id` | String | **Ya** | ID konfigurasi laporan (harus ada di tabel `ugt_laporan_config`). Tahun ajaran config harus sama dengan GT. |
-  | `wali_kelas` | Array of Objects | Tidak (nullable) | Data penugasan wali kelas. Contoh: `[{"tingkat": "Ibtidaiyah", "kelas": "6"}]`. |
-  | `guru_fan` | Array of Objects | Tidak (nullable) | Data pengampu mata pelajaran. Contoh: `[{"tingkat": "Tsanawiyah", "kelas": "1"}]`. |
-  | `sex_murid` | String | Tidak (nullable) | Jenis kelamin murid: `"Laki-Laki"` atau `"Perempuan"`. |
-  | `absen` | Object | Tidak (nullable) | Rekap kehadiran murid berupa key-value alasan (contoh: `sakit`, `izin`, dan alasan lainnya). Contoh: `{"sakit": 1, "izin": 3}`. |
-  | `kegiatan` | Object | Tidak (nullable) | Pelaksanaan kegiatan pembelajaran dalam bentuk key-value string (misal: `quran`, `kitab`, atau kegiatan lainnya). Nilai string (misal: `"ya"` / `"tidak"`). Contoh: `{"quran": "ya", "kitab": "tidak"}`. |
-  | `hubungan` | Object | Tidak (nullable) | Evaluasi hubungan sosial GT dalam bentuk key-value string (misal: `guru`, `pjgt`, dan pihak terkait lainnya). Contoh: `{"guru": "baik", "pjgt": "baik"}`. |
-  | `bisyarah` | Object | Tidak (nullable) | Data honorarium/bisyarah dalam bentuk key-value (informasi `nominal` angka dan status `tepat_waktu` boolean). Contoh: `{"nominal": 1000, "tepat_waktu": true}`. |
-  | `usul_saran` | String | Tidak (nullable) | Usulan, saran, atau kendala lapangan yang disampaikan oleh GT. |
-  
-  > **PENTING**: Jangan mengirimkan `gt_id` pada body request. Sistem akan menyuntikkan `gt_id` secara otomatis dari JWT claims GT yang sedang login.
-  
+  | `config_id` | String | **Ya** | ID konfigurasi laporan (`exists:ugt_laporan_config,id`). Tahun ajaran config harus sama dengan GT. |
+  | `diniyah_mengajar` | Array of Objects | **Ya** | Daftar penugasan mengajar diniyah. Tiap item wajib object asosiatif dengan `id` (wajib), `status` (string, wajib), `tingkat` (string, wajib), `kelas` (string, wajib); key tambahan opsional (misal `sex_murid`). |
+  | `diniyah_bisyarah` | Object | **Ya** | Object asosiatif rincian bisyarah diniyah. Wajib memiliki `nominal` (`integer`, min `0`) dan `tgl_terima` (`date`); key tambahan opsional (misal `tepat_waktu`). |
+  | `formal_mengajar` | Array of Objects / Null | Tidak (nullable) | Daftar penugasan mengajar formal. Struktur tiap item sama dengan `diniyah_mengajar` (`id`, `status`, `tingkat`, `kelas` wajib). |
+  | `formal_bisyarah` | Object / Null | Tidak (nullable) | Object asosiatif rincian bisyarah formal (`nominal` nullable integer min `0`, `tgl_terima` nullable date; key tambahan opsional). |
+  | `kegiatan_tambahan` | Object / Null | Tidak (nullable) | Object asosiatif key-value bebas (`kegiatan_tambahan.*`). Seluruh nilai wajib bertipe `string`. |
+  | `fasilitas` | Object | **Ya** | Object asosiatif key-value bebas (`fasilitas.*`). Seluruh nilai wajib `integer` antara `1`–`5` (disimpan sebagai integer). |
+  | `hubungan` | Object | **Ya** | Object asosiatif key-value bebas (`hubungan.*`). Seluruh nilai wajib `integer` antara `1`–`5` (disimpan sebagai integer). |
+  | `absensi` | Object | **Ya** | Object asosiatif key-value bebas (`absensi.*`). Seluruh nilai wajib `integer` antara `0`–`31`. |
+  | `catatan` | String / Null | Tidak (nullable) | Catatan atau kendala lapangan yang disampaikan oleh GT. |
+
+  > **PENTING**: Jangan mengirimkan `gt_id` pada body request. Sistem akan menimpa dan menyuntikkan `gt_id` secara otomatis dari JWT claims GT yang sedang login.
+
   ## Respons Berhasil
-  
+
   Status: `201 Created`
-  
+
   ```json
   {
     "error": false,
@@ -127,54 +119,72 @@ docs {
     "data": {
       "laporan": {
         "id": 11,
-        "config_id": "1447-1448-03",
+        "config_id": "1447-1448-11",
         "gt_id": 189,
-        "wali_kelas": [
+        "diniyah_mengajar": [
           {
+            "id": 11,
+            "status": "Wali Kelas",
             "tingkat": "Ibtidaiyah",
-            "kelas": "6"
+            "kelas": "6",
+            "sex_murid": "Laki-Laki"
           }
         ],
-        "guru_fan": [
+        "diniyah_bisyarah": {
+          "nominal": 1000,
+          "tgl_terima": "2026-12-22",
+          "tepat_waktu": true
+        },
+        "formal_mengajar": [
           {
-            "tingkat": "Tsanawiyah",
-            "kelas": "1"
+            "id": 12,
+            "status": "Guru Mapel",
+            "tingkat": "SMP Sederajat",
+            "kelas": "12",
+            "sex_murid": "Campuran"
           }
         ],
-        "sex_murid": "Perempuan",
-        "absen": {
+        "formal_bisyarah": {
+          "nominal": 1000,
+          "tgl_terima": "2026-12-22",
+          "tepat_waktu": true
+        },
+        "kegiatan_tambahan": {
+          "quran": "Ya",
+          "kitab": "Tidak",
+          "imam_maktubah": "Tidak",
+          "imam_jumat": "Ya"
+        },
+        "fasilitas": {
+          "mck": 1,
+          "kamar": 3,
+          "makan": 5
+        },
+        "hubungan": {
+          "pjgt": 4,
+          "guru": 3
+        },
+        "absensi": {
           "sakit": 1,
           "izin": 3
         },
-        "kegiatan": {
-          "quran": "ya",
-          "kitab": "tidak"
-        },
-        "hubungan": {
-          "guru": "baik",
-          "pjgt": "baik"
-        },
-        "bisyarah": {
-          "nominal": 1000,
-          "tepat_waktu": true
-        },
-        "usul_saran": "Kondisi kegiatan belajar mengajar berjalan kondusif.",
-        "created_at": "2025-09-01T08:15:00.000000Z",
+        "catatan": "Terdapat insiden kekerasan kepada guru",
+        "created_at": "2026-12-05T08:15:00.000000Z",
         "locked": false
       }
     }
   }
   ```
-  
+
   ## Respons Gagal & Penanganannya
-  
+
   - **`401 Unauthorized`**: Token tidak valid atau sesi login kedaluwarsa.
   - **`403 Forbidden`**:
-    - `Laporan sudah terkunci.` &mdash; Periode pengisian untuk `config_id` tersebut telah ditutup oleh admin atau tanggal hari ini sudah melewati batas akhir `end`.
+    - `Laporan sudah terkunci.` &mdash; Periode pengisian untuk `config_id` tersebut telah ditutup oleh admin atau tanggal hari ini berada di luar rentang `start`–`end`.
   - **`409 Conflict`**:
     - `Anda sudah mengisi laporan sebelumnya.` &mdash; GT sudah pernah membuat record laporan untuk `config_id` tersebut. Satu GT hanya boleh mengisi 1 laporan per periode. Jika ingin mengubah isinya, gunakan request `update (update laporan by id)`.
   - **`422 Unprocessable Entity`**:
     - `config_id` tidak dikirim atau tidak terdaftar di database.
     - `Tahun ajaran GT dan konfigurasi laporan tidak sesuai.` &mdash; Tahun ajaran `config_id` berbeda dengan tahun ajaran GT yang sedang login.
-    - Tipe data salah (misalnya `wali_kelas` bukan array, atau format field object tidak valid).
+    - Field wajib (`diniyah_mengajar`, `diniyah_bisyarah`, `fasilitas`, `hubungan`, `absensi`) tidak ada, bukan object asosiatif, atau nilai di luar tipe/rentang (misal `fasilitas`/`hubungan` bukan 1–5, `absensi` bukan 0–31, `diniyah_bisyarah.nominal` negatif, atau `tgl_terima` bukan tanggal valid).
 }
