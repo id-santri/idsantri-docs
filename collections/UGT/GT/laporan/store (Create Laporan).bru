@@ -95,8 +95,8 @@ docs {
   | Field | Tipe | Wajib? | Keterangan & Validasi |
   | --- | --- | --- | --- |
   | `config_id` | String | **Ya** | ID konfigurasi laporan (`exists:ugt_laporan_config,id`). Tahun ajaran config harus sama dengan GT. |
-  | `diniyah_mengajar` | Array of Objects | **Ya** | Daftar penugasan mengajar diniyah. Tiap item wajib object asosiatif dengan `id` (wajib), `status` (string, wajib), `tingkat` (string, wajib), `kelas` (string, wajib); key tambahan opsional (misal `sex_murid`). |
-  | `diniyah_bisyarah` | Object | **Ya** | Object asosiatif rincian bisyarah diniyah. Wajib memiliki `nominal` (`integer`, min `0`) dan `tgl_terima` (`date`); key tambahan opsional (misal `tepat_waktu`). |
+  | `diniyah_mengajar` | Array of Objects / Null | Tidak (nullable) | Daftar penugasan mengajar diniyah. Jika diisi, tiap item wajib object asosiatif dengan `id` (wajib), `status` (string, wajib), `tingkat` (string, wajib), `kelas` (string, wajib); key tambahan opsional (misal `sex_murid`). |
+  | `diniyah_bisyarah` | Object / Null | Tidak (nullable) | Object asosiatif rincian bisyarah diniyah (`nominal` nullable integer min `0`, `tgl_terima` nullable date; key tambahan opsional seperti `tepat_waktu`). |
   | `formal_mengajar` | Array of Objects / Null | Tidak (nullable) | Daftar penugasan mengajar formal. Struktur tiap item sama dengan `diniyah_mengajar` (`id`, `status`, `tingkat`, `kelas` wajib). |
   | `formal_bisyarah` | Object / Null | Tidak (nullable) | Object asosiatif rincian bisyarah formal (`nominal` nullable integer min `0`, `tgl_terima` nullable date; key tambahan opsional). |
   | `kegiatan_tambahan` | Object / Null | Tidak (nullable) | Object asosiatif key-value bebas (`kegiatan_tambahan.*`). Seluruh nilai wajib bertipe `string`. |
@@ -186,5 +186,5 @@ docs {
   - **`422 Unprocessable Entity`**:
     - `config_id` tidak dikirim atau tidak terdaftar di database.
     - `Tahun ajaran GT dan konfigurasi laporan tidak sesuai.` &mdash; Tahun ajaran `config_id` berbeda dengan tahun ajaran GT yang sedang login.
-    - Field wajib (`diniyah_mengajar`, `diniyah_bisyarah`, `fasilitas`, `hubungan`, `absensi`) tidak ada, bukan object asosiatif, atau nilai di luar tipe/rentang (misal `fasilitas`/`hubungan` bukan 1–5, `absensi` bukan 0–31, `diniyah_bisyarah.nominal` negatif, atau `tgl_terima` bukan tanggal valid).
+    - Field wajib (`fasilitas`, `hubungan`, `absensi`) tidak ada, bukan object asosiatif, atau nilai di luar tipe/rentang (misal `fasilitas`/`hubungan` bukan 1–5, `absensi` bukan 0–31, `diniyah_bisyarah.nominal` negatif, atau `tgl_terima` bukan tanggal valid).
 }

@@ -85,8 +85,8 @@ docs {
   | Field | Tipe | Wajib? | Keterangan & Validasi |
   | --- | --- | --- | --- |
   | `config_id` | String | **Ya** | ID konfigurasi laporan (`exists:ugt_laporan_config,id`). Tahun ajaran harus sesuai dan tidak terkunci. |
-  | `diniyah_mengajar` | Array of Objects | **Ya** | Daftar penugasan mengajar diniyah. Tiap item wajib object asosiatif dengan `id`, `status` (string), `tingkat` (string), `kelas` (string); key tambahan opsional. |
-  | `diniyah_bisyarah` | Object | **Ya** | Object asosiatif rincian bisyarah diniyah (`nominal` integer min `0`, `tgl_terima` date; key tambahan opsional). |
+  | `diniyah_mengajar` | Array of Objects / Null | Tidak (nullable) | Daftar penugasan mengajar diniyah. Jika diisi, tiap item wajib object asosiatif dengan `id`, `status` (string), `tingkat` (string), `kelas` (string); key tambahan opsional. |
+  | `diniyah_bisyarah` | Object / Null | Tidak (nullable) | Object asosiatif rincian bisyarah diniyah (`nominal` nullable integer min `0`, `tgl_terima` nullable date; key tambahan opsional). |
   | `formal_mengajar` | Array of Objects / Null | Tidak (nullable) | Daftar penugasan mengajar formal dengan struktur item sama seperti `diniyah_mengajar`. |
   | `formal_bisyarah` | Object / Null | Tidak (nullable) | Object asosiatif rincian bisyarah formal (`nominal` nullable integer min `0`, `tgl_terima` nullable date; key tambahan opsional). |
   | `kegiatan_tambahan` | Object / Null | Tidak (nullable) | Object asosiatif key-value bebas (`kegiatan_tambahan.*`), seluruh nilai bertipe `string`. |

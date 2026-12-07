@@ -36,8 +36,8 @@ docs {
   ### 4. Struktur Data Laporan GT
   Data laporan bulanan (`store` dan `update`) menggunakan format JSON sesuai `UgtLaporanGt::rules()`:
   - `config_id` (String, wajib): Kode konfigurasi periode laporan (contoh: `"1447-1448-11"`).
-  - `diniyah_mengajar` (Array of Objects, wajib): Daftar penugasan mengajar diniyah. Tiap item berupa object asosiatif dengan field wajib `id`, `status` (string), `tingkat` (string), `kelas` (string), serta field tambahan opsional (misal `sex_murid`).
-  - `diniyah_bisyarah` (Object, wajib): Rincian bisyarah diniyah berupa object asosiatif dengan field wajib `nominal` (integer `>= 0`) dan `tgl_terima` (tanggal valid), serta field tambahan opsional (misal `tepat_waktu`).
+  - `diniyah_mengajar` (Array of Objects | Null, opsional): Daftar penugasan mengajar diniyah. Tiap item berupa object asosiatif dengan field wajib `id`, `status` (string), `tingkat` (string), `kelas` (string), serta field tambahan opsional (misal `sex_murid`).
+  - `diniyah_bisyarah` (Object | Null, opsional): Rincian bisyarah diniyah berupa object asosiatif dengan `nominal` (integer `>= 0`, nullable) dan `tgl_terima` (tanggal valid, nullable), serta field tambahan opsional (misal `tepat_waktu`).
   - `formal_mengajar` (Array of Objects | Null, opsional): Daftar penugasan mengajar formal. Tiap item mengikuti struktur `diniyah_mengajar`.
   - `formal_bisyarah` (Object | Null, opsional): Rincian bisyarah formal berupa object asosiatif dengan `nominal` (integer `>= 0`, nullable) dan `tgl_terima` (tanggal valid, nullable), serta field tambahan opsional.
   - `kegiatan_tambahan` (Object | Null, opsional): Status pelaksanaan kegiatan tambahan dalam bentuk object key-value bebas (`{"quran": "Ya", "kitab": "Tidak"}`), seluruh nilai bertipe string.
