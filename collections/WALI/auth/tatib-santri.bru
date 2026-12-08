@@ -1,15 +1,11 @@
 meta {
   name: tatib-santri
   type: http
-  seq: 9
+  seq: 6
 }
 
 get {
   url: {{url_wali}}/tatib-santri
   body: none
-  auth: bearer
-}
-
-auth:bearer {
-  token: {{token_wali}}
+  auth: inherit
 }

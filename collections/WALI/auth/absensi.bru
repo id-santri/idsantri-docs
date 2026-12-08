@@ -1,20 +1,16 @@
 meta {
   name: absensi
   type: http
-  seq: 12
+  seq: 9
 }
 
 get {
   url: {{url_wali}}/absensi?category=Sekolah&kelas_id=7432
   body: none
-  auth: bearer
+  auth: inherit
 }
 
 params:query {
   category: Sekolah
   kelas_id: 7432
-}
-
-auth:bearer {
-  token: {{token_wali}}
 }

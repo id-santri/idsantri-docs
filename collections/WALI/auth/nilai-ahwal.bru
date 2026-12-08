@@ -1,19 +1,15 @@
 meta {
   name: nilai-ahwal
   type: http
-  seq: 11
+  seq: 8
 }
 
 get {
   url: {{url_wali}}/nilai-ahwal?kelas_id=7432
   body: none
-  auth: bearer
+  auth: inherit
 }
 
 params:query {
   kelas_id: 7432
-}
-
-auth:bearer {
-  token: {{token_wali}}
 }

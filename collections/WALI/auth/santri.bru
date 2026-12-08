@@ -1,15 +1,11 @@
 meta {
   name: santri
   type: http
-  seq: 5
+  seq: 2
 }
 
 get {
   url: {{url_wali}}/santri
   body: none
-  auth: bearer
-}
-
-auth:bearer {
-  token: {{token_wali}}
+  auth: inherit
 }

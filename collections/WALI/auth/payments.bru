@@ -1,15 +1,11 @@
 meta {
   name: payments
   type: http
-  seq: 13
+  seq: 10
 }
 
 get {
   url: {{url_wali}}/payments
   body: json
-  auth: bearer
-}
-
-auth:bearer {
-  token: {{token_wali}}
+  auth: inherit
 }

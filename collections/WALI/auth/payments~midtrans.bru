@@ -1,17 +1,13 @@
 meta {
   name: payments~midtrans
   type: http
-  seq: 14
+  seq: 11
 }
 
 post {
   url: {{url_wali}}/payments/midtrans
   body: json
-  auth: bearer
-}
-
-auth:bearer {
-  token: {{token_wali}}
+  auth: inherit
 }
 
 body:json {

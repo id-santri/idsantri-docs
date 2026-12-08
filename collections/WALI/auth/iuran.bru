@@ -1,15 +1,11 @@
 meta {
   name: iuran
   type: http
-  seq: 7
+  seq: 4
 }
 
 get {
   url: {{url_wali}}/iuran
   body: none
-  auth: bearer
-}
-
-auth:bearer {
-  token: {{token_wali}}
+  auth: inherit
 }
