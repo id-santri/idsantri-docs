@@ -1,0 +1,18 @@
+meta {
+  name: emaal/verify
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{url_wali}}/wallets/emaal/verify
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "no_emaal":"1122334455667700",
+    "otp":"123456"
+  }
+}

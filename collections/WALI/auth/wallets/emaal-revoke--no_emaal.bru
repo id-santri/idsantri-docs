@@ -1,0 +1,11 @@
+meta {
+  name: emaal/revoke/:no_emaal
+  type: http
+  seq: 6
+}
+
+delete {
+  url: {{url_wali}}/wallets/emaal/revoke/1122334455667700
+  body: json
+  auth: inherit
+}

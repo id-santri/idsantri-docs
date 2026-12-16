@@ -1,0 +1,17 @@
+meta {
+  name: emaal/transactions
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{url_wali}}/wallets/emaal/transactions?no_emaal=1122334455667700&dari=2026-11-10&sampai=2026-11-21
+  body: json
+  auth: inherit
+}
+
+params:query {
+  no_emaal: 1122334455667700
+  dari: 2026-11-10
+  sampai: 2026-11-21
+}

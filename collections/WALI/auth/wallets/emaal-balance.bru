@@ -1,0 +1,15 @@
+meta {
+  name: emaal/balance
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{url_wali}}/wallets/emaal/balance?no_emaal=1122334455667700
+  body: json
+  auth: inherit
+}
+
+params:query {
+  no_emaal: 1122334455667700
+}

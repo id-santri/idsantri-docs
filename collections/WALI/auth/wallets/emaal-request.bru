@@ -1,0 +1,17 @@
+meta {
+  name: emaal/request
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{url_wali}}/wallets/emaal/request
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "no_emaal":"1122334455667700"
+  }
+}

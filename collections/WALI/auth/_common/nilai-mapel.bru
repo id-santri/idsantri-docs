@@ -1,0 +1,16 @@
+meta {
+  name: nilai-mapel
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{url_wali}}/nilai-mapel?kelas_id=7432&category=rapor
+  body: none
+  auth: inherit
+}
+
+params:query {
+  kelas_id: 7432
+  category: rapor
+}

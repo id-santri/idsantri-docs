@@ -1,16 +1,15 @@
 meta {
-  name: nilai-mapel
+  name: nilai-ahwal
   type: http
   seq: 7
 }
 
 get {
-  url: {{url_wali}}/nilai-mapel?kelas_id=7432&category=rapor
+  url: {{url_wali}}/nilai-ahwal?kelas_id=7432
   body: none
   auth: inherit
 }
 
 params:query {
   kelas_id: 7432
-  category: rapor
 }
