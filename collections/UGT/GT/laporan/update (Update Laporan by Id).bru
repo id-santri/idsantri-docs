@@ -33,9 +33,13 @@ body:json {
     },
     "formal_mengajar": null,
     "formal_bisyarah": null,
-    "kegiatan_tambahan": {
-      "quran": "ya"
-    },
+    "kegiatan": [
+      {
+        "id": 1,
+        "nama": "Mengajar TPQ",
+        "siklus": "Harian"
+      }
+    ],
     "fasilitas": {
       "mck": 1,
       "kamar": 3
@@ -89,7 +93,7 @@ docs {
   | `diniyah_bisyarah` | Object / Null | Tidak (nullable) | Object asosiatif rincian bisyarah diniyah (`nominal` nullable integer min `0`, `tgl_terima` nullable date; key tambahan opsional). |
   | `formal_mengajar` | Array of Objects / Null | Tidak (nullable) | Daftar penugasan mengajar formal dengan struktur item sama seperti `diniyah_mengajar`. |
   | `formal_bisyarah` | Object / Null | Tidak (nullable) | Object asosiatif rincian bisyarah formal (`nominal` nullable integer min `0`, `tgl_terima` nullable date; key tambahan opsional). |
-  | `kegiatan_tambahan` | Object / Null | Tidak (nullable) | Object asosiatif key-value bebas (`kegiatan_tambahan.*`), seluruh nilai bertipe `string`. |
+  | `kegiatan` | Array of Objects / Null | Tidak (nullable) | Daftar kegiatan GT. Jika diisi, tiap item wajib object asosiatif dengan `id` (wajib), `nama` (string, wajib), dan `siklus` (string, wajib); key tambahan opsional. |
   | `fasilitas` | Object | **Ya** | Object asosiatif key-value bebas (`fasilitas.*`), nilai `integer` `1`–`5` (disimpan sebagai integer). |
   | `hubungan` | Object | **Ya** | Object asosiatif key-value bebas (`hubungan.*`), nilai `integer` `1`–`5` (disimpan sebagai integer). |
   | `absensi` | Object | **Ya** | Object asosiatif key-value bebas (`absensi.*`), nilai `integer` `0`–`31`. |
@@ -125,9 +129,13 @@ docs {
         },
         "formal_mengajar": null,
         "formal_bisyarah": null,
-        "kegiatan_tambahan": {
-          "quran": "ya"
-        },
+        "kegiatan": [
+          {
+            "id": 1,
+            "nama": "Mengajar TPQ",
+            "siklus": "Harian"
+          }
+        ],
         "fasilitas": {
           "mck": 1,
           "kamar": 3

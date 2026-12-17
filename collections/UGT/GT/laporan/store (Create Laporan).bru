@@ -45,12 +45,18 @@ body:json {
       "tgl_terima": "2026-12-22",
       "tepat_waktu": true
     },
-    "kegiatan_tambahan": {
-      "quran": "Ya",
-      "kitab": "Tidak",
-      "imam_maktubah": "Tidak",
-      "imam_jumat": "Ya"
-    },
+    "kegiatan": [
+      {
+        "id": 1,
+        "nama": "Mengajar TPQ",
+        "siklus": "Harian"
+      },
+      {
+        "id": 2,
+        "nama": "Khutbah Jumat",
+        "siklus": "Mingguan"
+      }
+    ],
     "fasilitas": {
       "mck": 1,
       "kamar": 3,
@@ -99,7 +105,7 @@ docs {
   | `diniyah_bisyarah` | Object / Null | Tidak (nullable) | Object asosiatif rincian bisyarah diniyah (`nominal` nullable integer min `0`, `tgl_terima` nullable date; key tambahan opsional seperti `tepat_waktu`). |
   | `formal_mengajar` | Array of Objects / Null | Tidak (nullable) | Daftar penugasan mengajar formal. Struktur tiap item sama dengan `diniyah_mengajar` (`id`, `status`, `tingkat`, `kelas` wajib). |
   | `formal_bisyarah` | Object / Null | Tidak (nullable) | Object asosiatif rincian bisyarah formal (`nominal` nullable integer min `0`, `tgl_terima` nullable date; key tambahan opsional). |
-  | `kegiatan_tambahan` | Object / Null | Tidak (nullable) | Object asosiatif key-value bebas (`kegiatan_tambahan.*`). Seluruh nilai wajib bertipe `string`. |
+  | `kegiatan` | Array of Objects / Null | Tidak (nullable) | Daftar kegiatan GT. Jika diisi, tiap item wajib object asosiatif dengan `id` (wajib), `nama` (string, wajib), dan `siklus` (string, wajib); key tambahan opsional. |
   | `fasilitas` | Object | **Ya** | Object asosiatif key-value bebas (`fasilitas.*`). Seluruh nilai wajib `integer` antara `1`–`5` (disimpan sebagai integer). |
   | `hubungan` | Object | **Ya** | Object asosiatif key-value bebas (`hubungan.*`). Seluruh nilai wajib `integer` antara `1`–`5` (disimpan sebagai integer). |
   | `absensi` | Object | **Ya** | Object asosiatif key-value bebas (`absensi.*`). Seluruh nilai wajib `integer` antara `0`–`31`. |
@@ -149,12 +155,18 @@ docs {
           "tgl_terima": "2026-12-22",
           "tepat_waktu": true
         },
-        "kegiatan_tambahan": {
-          "quran": "Ya",
-          "kitab": "Tidak",
-          "imam_maktubah": "Tidak",
-          "imam_jumat": "Ya"
-        },
+        "kegiatan": [
+          {
+            "id": 1,
+            "nama": "Mengajar TPQ",
+            "siklus": "Harian"
+          },
+          {
+            "id": 2,
+            "nama": "Khutbah Jumat",
+            "siklus": "Mingguan"
+          }
+        ],
         "fasilitas": {
           "mck": 1,
           "kamar": 3,

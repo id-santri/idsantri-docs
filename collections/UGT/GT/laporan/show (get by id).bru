@@ -65,9 +65,18 @@ docs {
         },
         "formal_mengajar": null,
         "formal_bisyarah": null,
-        "kegiatan_tambahan": {
-          "quran": "ya"
-        },
+        "kegiatan": [
+          {
+            "id": 1,
+            "nama": "Mengajar TPQ",
+            "siklus": "Harian"
+          },
+          {
+            "id": 2,
+            "nama": "Khutbah Jumat",
+            "siklus": "Mingguan"
+          }
+        ],
         "fasilitas": {
           "mck": 1,
           "kamar": 3
@@ -94,7 +103,7 @@ docs {
   - `diniyah_bisyarah`: Object rincian bisyarah diniyah (`nominal`, `tgl_terima`, dan key tambahan opsional) (atau `null`).
   - `formal_mengajar`: Array of object penugasan mengajar formal (atau `null`).
   - `formal_bisyarah`: Object rincian bisyarah formal (atau `null`).
-  - `kegiatan_tambahan`: Object key-value status pelaksanaan kegiatan tambahan (atau `null`).
+  - `kegiatan`: Array of object daftar kegiatan GT (`id`, `nama`, `siklus`, dan key tambahan opsional) (atau `null`).
   - `fasilitas`: Object key-value penilaian fasilitas (integer 1–5).
   - `hubungan`: Object key-value evaluasi hubungan sosial GT (integer 1–5).
   - `absensi`: Object key-value rekap absensi (integer 0–31).

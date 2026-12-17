@@ -55,8 +55,13 @@ docs {
           "th_ajaran_h": "1447-1448",
           "bulan": 1,
           "laporan_ke": 1,
+          "start": "2025-08-01T00:00:00+00:00",
+          "start_h": "1447-01-01",
+          "end": "2025-08-31T00:00:00+00:00",
+          "end_h": "1447-01-30",
           "tgl_lapor": "2025-08-15T10:30:00+00:00",
           "locked": true,
+          "status": "passed",
           "gt_id": 189,
           "bulan_hijri": "Muharram"
         },
@@ -66,8 +71,13 @@ docs {
           "th_ajaran_h": "1447-1448",
           "bulan": 2,
           "laporan_ke": 2,
+          "start": "2025-09-01T00:00:00+00:00",
+          "start_h": "1447-02-01",
+          "end": "2025-09-30T00:00:00+00:00",
+          "end_h": "1447-02-30",
           "tgl_lapor": null,
           "locked": false,
+          "status": "open",
           "gt_id": 189,
           "bulan_hijri": "Shafar"
         }
@@ -85,8 +95,13 @@ docs {
   | `th_ajaran_h` | String | Tahun ajaran hijriah penugasan GT (contoh: `1447-1448`). |
   | `bulan` | Integer | Nomor bulan hijriah (1 s/d 12). |
   | `laporan_ke` | Integer | Urutan keaktifan/periode laporan pada tahun ajaran tersebut. |
+  | `start` | String (ISO 8601) | Tanggal mulai periode pengisian laporan (Masehi). |
+  | `start_h` | String | Tanggal mulai periode pengisian laporan (Hijriah). |
+  | `end` | String (ISO 8601) | Tanggal berakhir periode pengisian laporan (Masehi). |
+  | `end_h` | String | Tanggal berakhir periode pengisian laporan (Hijriah). |
   | `tgl_lapor` | String (ISO 8601) / Null | Timestamp waktu laporan dibuat (`created_at`). `null` jika belum diisi. |
   | `locked` | Boolean | `true` jika jadwal laporan di luar rentang `start`–`end` (tidak bisa tambah/edit/hapus), `false` jika masih terbuka. |
+  | `status` | String | Status periode laporan: `not yet` (belum dibuka), `open` (sedang dibuka), atau `passed` (sudah lewat). |
   | `gt_id` | Integer | ID GT yang sedang login. |
   | `bulan_hijri` | String | Nama bulan hijriah (contoh: `Muharram`, `Shafar`). |
 
