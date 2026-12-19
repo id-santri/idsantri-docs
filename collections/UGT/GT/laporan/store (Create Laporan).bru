@@ -111,7 +111,7 @@ docs {
   | `absensi` | Object | **Ya** | Object asosiatif key-value bebas (`absensi.*`). Seluruh nilai wajib `integer` antara `0`–`31`. |
   | `catatan` | String / Null | Tidak (nullable) | Catatan atau kendala lapangan yang disampaikan oleh GT. |
 
-  > **PENTING**: Jangan mengirimkan `gt_id` pada body request. Sistem akan menimpa dan menyuntikkan `gt_id` secara otomatis dari JWT claims GT yang sedang login.
+  > **PENTING**: Jangan mengirimkan `gt_id` maupun `pjgt_id` pada body request. Sistem akan menimpa dan menyuntikkan `gt_id` dari JWT claims GT yang sedang login, serta menyuntikkan `pjgt_id` dari data PJGT milik GT tersebut.
 
   ## Respons Berhasil
 
@@ -127,6 +127,7 @@ docs {
         "id": 11,
         "config_id": "1447-1448-11",
         "gt_id": 189,
+        "pjgt_id": 9,
         "diniyah_mengajar": [
           {
             "id": 11,

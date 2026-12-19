@@ -49,6 +49,12 @@ docs {
         "id": 7,
         "config_id": "1447-1448-11",
         "gt_id": 189,
+        "pjgt_id": 9,
+        "pjgt": {
+          "id": 9,
+          "nama": "PJGT Cabang Pusat",
+          "wilayah": "Jakarta"
+        },
         "diniyah_mengajar": [
           {
             "id": 11,
@@ -108,6 +114,8 @@ docs {
   - `hubungan`: Object key-value evaluasi hubungan sosial GT (integer 1–5).
   - `absensi`: Object key-value rekap absensi (integer 0–31).
   - `catatan`: Catatan atau kendala lapangan dari GT (atau `null`).
+  - `pjgt_id`: ID PJGT (Pengurus Jabatan GT) tempat GT bertugas, diambil dari data GT yang login.
+  - `pjgt`: Data lengkap PJGT relasi (`id`, `nama`, `wilayah`, dst.) yang ditampilkan pada detail laporan.
   - `locked`: Status apakah periode laporan ini sudah terkunci atau masih bisa diedit.
 
   ## Respons Gagal & Penanganannya
