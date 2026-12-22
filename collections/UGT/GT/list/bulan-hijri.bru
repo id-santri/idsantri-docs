@@ -1,0 +1,15 @@
+meta {
+  name: bulan-hijri
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{url_ugt_gt}}/list/bulan-hijri
+  body: json
+  auth: inherit
+}
+
+headers {
+  Accept: application/json
+}
