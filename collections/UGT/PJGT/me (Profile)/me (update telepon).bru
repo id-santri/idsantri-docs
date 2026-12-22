@@ -1,0 +1,100 @@
+meta {
+  name: me (update telepon)
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{url_ugt_pjgt}}/me
+  body: json
+  auth: inherit
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "telepon": "081234567890"
+  }
+}
+
+docs {
+  # Memperbarui Nomor Telepon PJGT
+
+  Memperbarui nomor telepon PJGT yang sedang login. Identitas PJGT diambil dari klaim `sub.pjgt_id` pada bearer token; jangan mengirim ID PJGT di body atau URL.
+
+  ## Cara menggunakan
+
+  1. Pilih environment yang sesuai dan pastikan `url_ugt_pjgt` mengarah ke server yang ingin diuji.
+  2. Pastikan `token_ugt_pjgt` berisi token PJGT yang masih valid. Request ini mewarisi Bearer auth dari folder `me (Profile)`.
+  3. Isi body JSON dengan nomor telepon baru sebagai string, lalu kirim request. Kirim `null` untuk menghapus nomor telepon, atau `{}` untuk request tanpa perubahan.
+  4. Untuk mengambil token, jalankan `request-otp` dan `verify-otp` pada folder `guest`. Request `verify-otp` menyimpan token hasil login ke `token_ugt_pjgt` pada environment aktif.
+
+  ## Request
+
+  - Method: `PUT`
+  - URL: `{{url_ugt_pjgt}}/me`
+  - Auth: Bearer token dari `token_ugt_pjgt`
+  - Header: `Accept: application/json`
+  - Content-Type: `application/json`
+
+  ```json
+  {
+    "telepon": "081234567890"
+  }
+  ```
+
+  ## Aturan nomor telepon
+
+  - `telepon` boleh berupa `null` untuk menghapus nomor telepon.
+  - Jika diisi, nilainya harus berupa string yang berisi 11 sampai 15 digit angka.
+  - Kirim sebagai string agar angka `0` di awal tidak hilang.
+  - Contoh valid: `"08123456789"` (11 digit), `"081234567890"` (12 digit), dan `"081234567890123"` (15 digit).
+  - Contoh tidak valid: `"0812345678"` (10 digit), `"0812345678901234"` (16 digit), atau `"0812-3456-789"` (mengandung simbol).
+  - Body kosong `{}` juga valid dan tidak mengubah nomor yang tersimpan.
+  - Hanya `telepon` yang diproses. Field lain yang ikut dikirim, misalnya `nama`, `email`, `wilayah`, `jenis_lembaga`, atau `pjgt_id`, diabaikan.
+
+  ## Respons berhasil
+
+  Status: `200 OK`
+
+  Respons berisi profil PJGT terbaru pada `data.pjgt`, termasuk nomor telepon yang baru disimpan. Field lain pada profil tidak berubah:
+
+  ```json
+  {
+    "error": false,
+    "message": "Data berhasil diupdate",
+    "type": "success",
+    "data": {
+      "pjgt": {
+        "id": 56,
+        "nama": "Ust. Nasrullah AM",
+        "wilayah": "Bangkalan",
+        "jenis_lembaga": "YPI",
+        "nama_lembaga": "As-Syafa'ah",
+        "jl": "Sapa'ah",
+        "rt": 1,
+        "rw": 1,
+        "desa": "Kombangan",
+        "kecamatan": "Sepulu",
+        "kabupaten": "Kab. Sampang",
+        "provinsi": "Jawa Timur",
+        "kode_pos": "68451",
+        "sex": "L",
+        "telepon": "081234567890",
+        "email": "nasrullah@example.com",
+        "alamat_pendek": "Kombangan Sepulu Kab. Sampang",
+        "alamat_lengkap": "Sapa'ah RT 001 RW 001 Kombangan Sepulu Kab. Sampang Jawa Timur 68451"
+      }
+    }
+  }
+  ```
+
+  ## Respons gagal
+
+  - `401 Unauthorized`: bearer token tidak ada, tidak valid, atau kedaluwarsa.
+  - `404 Not Found`: PJGT pada token tidak ditemukan.
+  - `422 Unprocessable Entity`: `telepon` tidak memenuhi aturan digit/panjang. Error validasi berada pada `data.raw_message.telepon`, dan nilai di database tidak berubah.
+}

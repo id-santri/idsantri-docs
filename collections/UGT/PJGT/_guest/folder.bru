@@ -1,6 +1,6 @@
 meta {
-  name: guest
-  seq: 5
+  name: _guest
+  seq: 1
 }
 
 auth {
@@ -9,13 +9,13 @@ auth {
 
 docs {
   # Guest PJGT (Autentikasi Penanggung Jawab Guru Tugas)
-
+  
   Folder ini berisi request publik (tanpa token) untuk login Penanggung Jawab Guru Tugas (PJGT) menggunakan One-Time Password (OTP) via email.
-
+  
   PJGT tidak memiliki endpoint registrasi mandiri; pengelolaan akun dilakukan oleh admin. PJGT juga tidak terikat pada `th_ajaran_h`.
-
+  
   ## Alur Autentikasi PJGT
-
+  
   ```
   [Admin membuat data PJGT di backend dengan email]
                          │
@@ -30,28 +30,28 @@ docs {
                 ▼
      [Token disimpan ke token_ugt_pjgt]
   ```
-
+  
   ### Tahap 1: Permintaan Kode OTP Login (`request-otp`)
   - PJGT memasukkan email yang sudah terdaftar.
   - Sistem membuat OTP 6 digit baru (berlaku 10 menit), menyimpannya di database secara terenkripsi (`bcrypt`/hashed cast), dan mengirimkannya ke inbox email PJGT.
   - Terdapat jeda waktu permintaan ulang (resend throttle) selama 60 detik untuk mencegah spam email.
   - Jika OTP sebelumnya masih aktif dan permintaan baru dilakukan dalam 60 detik, sistem menolak dengan status `409 Conflict`.
-
+  
   ### Tahap 2: Verifikasi OTP & Ambil Token (`verify-otp`)
   - PJGT memasukkan email dan 6 digit OTP yang diterima dari email.
   - Jika valid, API mengembalikan JWT Bearer Token dengan claim `sub.pjgt_id`.
   - Test script Bruno pada request ini secara otomatis menyimpan token ke variabel environment `token_ugt_pjgt`.
   - Batas salah memasukkan OTP adalah maksimal 5 kali. Jika melebihi batas atau melewati masa berlaku (10 menit), data login dibatalkan dan PJGT harus meminta OTP baru.
-
+  
   ## Daftar Request di Folder Ini
-
+  
   | Request | Method | Endpoint | Kegunaan | Body JSON |
   | --- | --- | --- | --- | --- |
   | `request-otp` | `POST` | `/ugt/pjgt/request-otp` | Meminta kode OTP 6 digit untuk login yang dikirimkan ke email terdaftar. | `email` |
   | `verify-otp` | `POST` | `/ugt/pjgt/verify-otp` | Memverifikasi kode OTP login dan menghasilkan Bearer token autentikasi. | `email`, `otp` |
-
+  
   ## Catatan Penting untuk Junior Developer / Tester
-
+  
   1. Pastikan memilih environment aktif (misalnya `idsantri-local`) yang mendefinisikan variabel `url_ugt_pjgt` (contoh: `http://127.0.0.1:8000/ugt/pjgt`).
   2. Semua endpoint di folder ini bersifat publik (`auth: none`), tidak memerlukan header Authorization.
   3. Format response selalu mengikuti standar `ResponseSuccess` (untuk status 2xx) dan `ResponseFail` (untuk status 4xx/5xx).

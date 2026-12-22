@@ -1,0 +1,33 @@
+meta {
+  name: me (Profile)
+  seq: 2
+}
+
+auth {
+  mode: bearer
+}
+
+auth:bearer {
+  token: {{token_ugt_pjgt}}
+}
+
+docs {
+  # Profil PJGT (Penanggung Jawab Guru Tugas)
+  
+  Folder ini berisi request untuk melihat profil PJGT yang sedang login dan memperbarui nomor teleponnya. Kedua endpoint menentukan identitas PJGT dari klaim `sub.pjgt_id` pada bearer token; jangan menambahkan ID PJGT ke URL, query parameter, atau body.
+  
+  ## Autentikasi
+  
+  Request pada folder ini mewarisi Bearer auth yang menggunakan environment variable `token_ugt_pjgt`. Pastikan environment yang aktif memiliki token PJGT yang valid dan `url_ugt_pjgt` mengarah ke prefix `/ugt/pjgt`.
+  
+  Untuk mendapatkan token, jalankan alur login PJGT pada folder `guest`: `request-otp`, lalu `verify-otp`. Request `verify-otp` menyimpan token hasil login ke `token_ugt_pjgt` pada environment aktif. PJGT tidak memiliki endpoint registrasi mandiri; akun dibuat oleh admin. Jika request mengembalikan `401`, periksa environment/token aktif dan ulangi login bila token sudah kedaluwarsa.
+  
+  ## Request di folder ini
+  
+  | Request | Method | Kegunaan | Body |
+  | --- | --- | --- | --- |
+  | `me` | `GET` | Menampilkan profil PJGT beserta daftar GT PJGT untuk tahun ajaran Hijriah saat ini beserta data santri. | Tidak diperlukan |
+  | `me (update telepon)` | `PUT` | Memperbarui nomor telepon PJGT yang sedang login. | JSON berisi `telepon` |
+  
+  Untuk aturan validasi nomor telepon dan contoh response, lihat dokumentasi pada masing-masing request.
+}

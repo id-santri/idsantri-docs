@@ -1,0 +1,125 @@
+meta {
+  name: me
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{url_ugt_pjgt}}/me
+  body: none
+  auth: inherit
+}
+
+headers {
+  Accept: application/json
+}
+
+docs {
+  # Menampilkan Profil PJGT & GT
+
+  Mengambil profil PJGT yang sedang login beserta daftar GT (Guru Tugas) yang ditugaskan pada tahun ajaran Hijriah saat ini. Identitas PJGT dibaca dari klaim `sub.pjgt_id` pada bearer token, jadi request ini tidak menerima ID PJGT melalui URL, query parameter, atau body.
+
+  ## Cara menggunakan
+
+  1. Pilih environment yang sesuai, misalnya `idsantri-local`. Pastikan `url_ugt_pjgt` mengarah ke prefix `/ugt/pjgt`.
+  2. Pastikan environment memiliki `token_ugt_pjgt` yang masih valid. Pada koleksi ini autentikasi diwarisi dari folder `me (Profile)`.
+  3. Jika belum memiliki token atau token sudah kedaluwarsa, jalankan alur login PJGT: `request-otp` lalu `verify-otp` pada folder `guest`. Request `verify-otp` menyimpan `data.token` ke `token_ugt_pjgt` pada environment aktif. PJGT tidak punya endpoint registrasi; akun dibuat oleh admin.
+  4. Kirim request GET ini. Tidak perlu mengirim body atau query parameter.
+
+  ## Request
+
+  - Method: `GET`
+  - URL: `{{url_ugt_pjgt}}/me`
+  - Auth: Bearer token dari `token_ugt_pjgt`
+  - Header: `Accept: application/json`
+  - Body: tidak ada
+
+  ## Respons berhasil
+
+  Status: `200 OK`
+
+  `data.pjgt` berisi profil PJGT yang sedang login. `data.gt` berisi array daftar GT PJGT pada tahun ajaran Hijriah aktif; hanya GT milik PJGT tersebut yang ditampilkan, dan setiap item memuat data GT serta relasi terbatas `santri`. Bentuk contoh:
+
+  ```json
+  {
+    "error": false,
+    "message": "Berhasil menampilkan data",
+    "type": "success",
+    "data": {
+      "pjgt": {
+        "id": 56,
+        "nama": "Ust. Nasrullah AM",
+        "wilayah": "Bangkalan",
+        "jenis_lembaga": "YPI",
+        "nama_lembaga": "As-Syafa'ah",
+        "jl": "Sapa'ah",
+        "rt": 1,
+        "rw": 1,
+        "desa": "Kombangan",
+        "kecamatan": "Sepulu",
+        "kabupaten": "Kab. Sampang",
+        "provinsi": "Jawa Timur",
+        "kode_pos": "68451",
+        "sex": "L",
+        "telepon": "085130331604",
+        "email": "nasrullah@example.com",
+        "alamat_pendek": "Kombangan Sepulu Kab. Sampang",
+        "alamat_lengkap": "Sapa'ah RT 001 RW 001 Kombangan Sepulu Kab. Sampang Jawa Timur 68451"
+      },
+      "gt": [
+        {
+          "id": 47480001,
+          "telepon": "081234567890",
+          "email": "santri1@example.com",
+          "th_ajaran_h": "1447-1448",
+          "th_ajaran_m": "2025-2026",
+          "santri_id": 25,
+          "santri": {
+            "id": 25,
+            "nama": "Ahmad Santri",
+            "jl": "Jl. Raya No. 12",
+            "rt": 1,
+            "rw": 2,
+            "desa": "Sidorejo",
+            "kecamatan": "Pandaan",
+            "kabupaten": "Pasuruan",
+            "provinsi": "Jawa Timur",
+            "kode_pos": "67156",
+            "alamat_pendek": "Sidorejo Pandaan Pasuruan",
+            "alamat_lengkap": "Jl. Raya No. 12 RT 001 RW 002 Sidorejo Pandaan Pasuruan Jawa Timur 67156"
+          }
+        }
+      ]
+    }
+  }
+  ```
+
+  Nilai di atas hanya contoh. Data yang dikembalikan mengikuti PJGT pada token aktif dan GT yang berada pada tahun ajaran saat ini. `data.gt` berupa array kosong (`[]`) bila PJGT tidak memiliki GT pada tahun ajaran aktif.
+
+  ### Penjelasan Field Response
+
+  | Field | Tipe | Keterangan |
+  | --- | --- | --- |
+  | `data.pjgt` | Object | Profil PJGT yang sedang login. |
+  | `data.pjgt.id` | Integer | ID PJGT. |
+  | `data.pjgt.nama` | String | Nama lengkap PJGT. |
+  | `data.pjgt.wilayah` | String | Wilayah/kabupaten domisili PJGT. |
+  | `data.pjgt.jenis_lembaga` | String | Jenis lembaga PJGT (misal `YPI`, `MTs`). |
+  | `data.pjgt.nama_lembaga` | String | Nama lembaga PJGT. |
+  | `data.pjgt.jl`, `rt`, `rw`, `desa`, `kecamatan`, `kabupaten`, `provinsi`, `kode_pos` | String/Integer | Komponen alamat PJGT. |
+  | `data.pjgt.sex` | String | Jenis kelamin PJGT (`L` atau `P`). |
+  | `data.pjgt.telepon`, `data.pjgt.email` | String/Null | Kontak PJGT. |
+  | `data.pjgt.alamat_pendek`, `data.pjgt.alamat_lengkap` | String | Alamat pendek dan lengkap PJGT hasil konversi. |
+  | `data.gt` | Array | Daftar GT PJGT pada tahun ajaran aktif; kosong (`[]`) bila tidak ada. |
+  | `data.gt[].id` | Integer | ID GT (format berdasarkan tahun ajaran, contoh `47480001` untuk `1447-1448`). |
+  | `data.gt[].telepon`, `data.gt[].email` | String/Null | Kontak GT. |
+  | `data.gt[].th_ajaran_h` | String | Tahun ajaran Hijriah penugasan GT. |
+  | `data.gt[].th_ajaran_m` | String | Tahun ajaran Masehi yang diperoleh dari `th_ajaran_h`. |
+  | `data.gt[].santri_id` | Integer | FK ke santri pada GT tersebut. |
+  | `data.gt[].santri` | Object | Data santri yang dibatasi pada `id`, `nama`, `jl`, `rt`, `rw`, `desa`, `kecamatan`, `kabupaten`, `provinsi`, `kode_pos`, `alamat_pendek`, dan `alamat_lengkap`. Field lain (misalnya `sex` atau `ortu_id`) tidak diekspos. |
+
+  ## Respons gagal
+
+  - `401 Unauthorized`: token tidak dikirim, tidak valid, atau kedaluwarsa. Periksa environment aktif dan ulangi login OTP bila diperlukan.
+  - `404 Not Found`: PJGT pada token tidak ditemukan.
+}
