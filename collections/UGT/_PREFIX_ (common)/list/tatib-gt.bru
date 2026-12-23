@@ -1,0 +1,23 @@
+meta {
+  name: tatib-gt
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{url_ugt_gt}}/list/tatib-gt
+  body: json
+  auth: bearer
+}
+
+headers {
+  Accept: application/json
+}
+
+auth:bearer {
+  token: {{token_ugt_gt}}
+}
+
+docs {
+  dokumentasi
+}

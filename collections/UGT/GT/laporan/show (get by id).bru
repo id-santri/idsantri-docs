@@ -5,7 +5,7 @@ meta {
 }
 
 get {
-  url: {{url_ugt_gt}}/laporan/3
+  url: {{url_ugt_gt}}/laporan/1
   body: none
   auth: inherit
 }
@@ -16,29 +16,29 @@ headers {
 
 docs {
   # Detail Laporan GT Berdasarkan ID
-
+  
   Mengambil rincian data laporan bulanan yang pernah dikirimkan oleh GT berdasarkan ID record laporan (`ugt_laporan_gt.id`).
-
+  
   ## Cara Menggunakan di Bruno
-
+  
   1. Pastikan variabel `token_ugt_gt` berisi token JWT GT yang valid.
   2. Dapatkan ID laporan dari hasil request `index (get all)` (kolom `data.laporan[].id`).
   3. Ganti angka ID pada path URL (`/laporan/:id`), misalnya `/laporan/7`.
   4. Kirim request `GET`.
-
+  
   ## Request
-
+  
   - **Method**: `GET`
   - **URL**: `{{url_ugt_gt}}/laporan/:id`
   - **Auth**: Bearer token (`token_ugt_gt`) via inherit
   - **Headers**:
     - `Accept: application/json`
   - **Body**: Tidak ada
-
+  
   ## Respons Berhasil
-
+  
   Status: `200 OK`
-
+  
   ```json
   {
     "error": false,
@@ -102,9 +102,9 @@ docs {
     }
   }
   ```
-
+  
   ### Penjelasan Struktur Data
-
+  
   - `diniyah_mengajar`: Array of object penugasan mengajar diniyah (`id`, `status`, `tingkat`, `kelas`, dan key tambahan opsional) (atau `null`).
   - `diniyah_bisyarah`: Object rincian bisyarah diniyah (`nominal`, `tgl_terima`, dan key tambahan opsional) (atau `null`).
   - `formal_mengajar`: Array of object penugasan mengajar formal (atau `null`).
@@ -117,9 +117,9 @@ docs {
   - `pjgt_id`: ID PJGT (Pengurus Jabatan GT) tempat GT bertugas, diambil dari data GT yang login.
   - `pjgt`: Data lengkap PJGT relasi (`id`, `nama`, `wilayah`, dst.) yang ditampilkan pada detail laporan.
   - `locked`: Status apakah periode laporan ini sudah terkunci atau masih bisa diedit.
-
+  
   ## Respons Gagal & Penanganannya
-
+  
   - **`401 Unauthorized`**: Token tidak valid atau sesi login kedaluwarsa.
   - **`403 Forbidden`**:
     - `Data laporan bukan milik Anda.` &mdash; Record laporan dengan ID tersebut ada, namun milik GT lain. GT dilarang melihat laporan milik orang lain.

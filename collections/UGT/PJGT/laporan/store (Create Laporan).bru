@@ -17,6 +17,7 @@ headers {
 body:json {
   {
     "config_id": "1447-1448-11",
+    "gt_id":192,
     "diniyah_mengajar": [
       {
         "id": 11,
@@ -70,34 +71,39 @@ body:json {
       "sakit": 1,
       "izin": 3
     },
+    "kepribadian": {
+      "kerapian": 1,
+      "kedisiplinan": 3,
+      "kesopanan": 5
+    },
     "catatan": "Terdapat insiden kekerasan kepada guru"
   }
 }
 
 docs {
   # Membuat / Mengirim Laporan Bulanan Baru
-
+  
   Mengirimkan record laporan bulanan baru untuk konfigurasi periode tertentu (`config_id`). Identitas GT diambil secara otomatis dari Bearer token.
-
+  
   ## Cara Menggunakan di Bruno
-
+  
   1. Jalankan `index (get all)` terlebih dahulu untuk melihat daftar periode laporan yang tersedia.
   2. Pilih `config_id` yang memiliki `id: null` (belum diisi) dan `locked: false` (periode aktif/belum terkunci).
   3. Masukkan `config_id` dan data formulir laporan pada Body JSON.
   4. Kirim request `POST`.
   5. Jika berhasil (`201 Created`), ID laporan baru akan dikembalikan pada respons.
-
+  
   ## Request
-
+  
   - **Method**: `POST`
   - **URL**: `{{url_ugt_gt}}/laporan`
   - **Auth**: Bearer token (`token_ugt_gt`) via inherit
   - **Headers**:
     - `Accept: application/json`
     - `Content-Type: application/json`
-
+  
   ### Aturan Validasi Field Body
-
+  
   | Field | Tipe | Wajib? | Keterangan & Validasi |
   | --- | --- | --- | --- |
   | `config_id` | String | **Ya** | ID konfigurasi laporan (`exists:ugt_laporan_config,id`). Tahun ajaran config harus sama dengan GT. |
@@ -110,13 +116,13 @@ docs {
   | `hubungan` | Object | **Ya** | Object asosiatif key-value bebas (`hubungan.*`). Seluruh nilai wajib `integer` antara `1`–`5` (disimpan sebagai integer). |
   | `absensi` | Object | **Ya** | Object asosiatif key-value bebas (`absensi.*`). Seluruh nilai wajib `integer` antara `0`–`31`. |
   | `catatan` | String / Null | Tidak (nullable) | Catatan atau kendala lapangan yang disampaikan oleh GT. |
-
+  
   > **PENTING**: Jangan mengirimkan `gt_id` maupun `pjgt_id` pada body request. Sistem akan menimpa dan menyuntikkan `gt_id` dari JWT claims GT yang sedang login, serta menyuntikkan `pjgt_id` dari data PJGT milik GT tersebut.
-
+  
   ## Respons Berhasil
-
+  
   Status: `201 Created`
-
+  
   ```json
   {
     "error": false,
@@ -188,9 +194,9 @@ docs {
     }
   }
   ```
-
+  
   ## Respons Gagal & Penanganannya
-
+  
   - **`401 Unauthorized`**: Token tidak valid atau sesi login kedaluwarsa.
   - **`403 Forbidden`**:
     - `Laporan sudah terkunci.` &mdash; Periode pengisian untuk `config_id` tersebut telah ditutup oleh admin atau tanggal hari ini berada di luar rentang `start`–`end`.
