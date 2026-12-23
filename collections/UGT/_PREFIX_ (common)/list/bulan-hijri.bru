@@ -15,5 +15,55 @@ headers {
 }
 
 docs {
-  dokumentasi
+  # List Bulan Hijriah
+
+  Mengambil daftar bulan Hijriah. Ini adalah route bersama yang terdaftar pada `/ugt/gt/` dan `/ugt/pjgt/`.
+
+  ## Request
+
+  - Method: `GET`
+  - URL:
+    - `{{url_ugt_gt}}/list/bulan-hijri` (`/ugt/gt/list/bulan-hijri`)
+    - `{{url_ugt_pjgt}}/list/bulan-hijri` (`/ugt/pjgt/list/bulan-hijri`)
+  - Auth: tidak diperlukan (publik)
+  - Header: `Accept: application/json`
+  - Query parameter / body: tidak ada
+
+  ## Respons Berhasil
+
+  Status: `200 OK`
+
+  ```json
+  {
+    "error": false,
+    "message": "Berhasil menampilkan data",
+    "type": "success",
+    "data": {
+      "bulan_hijri": [
+        {
+          "bulan_id": "01",
+          "bulan_teks": "Muharram"
+        },
+        {
+          "bulan_id": "02",
+          "bulan_teks": "Shafar"
+        },
+        {
+          "bulan_id": "03",
+          "bulan_teks": "Rabiul Awal"
+        }
+      ]
+    }
+  }
+  ```
+
+  Nilai di atas hanya contoh. Jika data belum tersedia, `data.bulan_hijri` berupa array kosong (`[]`).
+
+  ### Penjelasan Field Response
+
+  | Field | Tipe | Keterangan |
+  | --- | --- | --- |
+  | `data.bulan_hijri` | Array | Daftar bulan Hijriah yang diurutkan menaik berdasarkan `bulan_id`. |
+  | `data.bulan_hijri[].bulan_id` | String | Kode/ID bulan Hijriah. |
+  | `data.bulan_hijri[].bulan_teks` | String \| Null | Nama bulan Hijriah. |
 }

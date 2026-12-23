@@ -4,13 +4,28 @@ meta {
 }
 
 auth {
-  mode: bearer
-}
-
-auth:bearer {
-  token: {{token_ugt_pjgt}}
+  mode: none
 }
 
 docs {
-  dokumentasi
+  # List Referensi UGT (`/ugt/{prefix}/list`)
+
+  Kumpulan endpoint *read-only* publik (tanpa autentikasi) untuk mengambil data referensi pada modul UGT. Ini adalah route bersama yang terdaftar pada kedua prefix:
+
+  - `/ugt/gt/list/*` (`{{url_ugt_gt}}/list/*`)
+  - `/ugt/pjgt/list/*` (`{{url_ugt_pjgt}}/list/*`)
+
+  ## Daftar Request di Folder Ini
+
+  | Request | Method | Endpoint | Field `data.*` |
+  | --- | --- | --- | --- |
+  | `bulan-hijri` | `GET` | `/list/bulan-hijri` | `bulan_hijri` |
+  | `tatib-pjgt` | `GET` | `/list/tatib-pjgt` | `tatib_pjgt` |
+  | `tatib-gt` | `GET` | `/list/tatib-gt` | `tatib_gt` |
+
+  ## Catatan Umum
+
+  - Tidak memerlukan query parameter maupun request body.
+  - Data dikembalikan dalam urutan naik berdasarkan kode/nomor urut masing-masing item.
+  - Jika data belum tersedia, endpoint mengembalikan `200 OK` dengan array kosong (`[]`).
 }

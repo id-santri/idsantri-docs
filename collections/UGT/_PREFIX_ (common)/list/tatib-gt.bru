@@ -7,17 +7,59 @@ meta {
 get {
   url: {{url_ugt_gt}}/list/tatib-gt
   body: json
-  auth: bearer
+  auth: inherit
 }
 
 headers {
   Accept: application/json
 }
 
-auth:bearer {
-  token: {{token_ugt_gt}}
-}
-
 docs {
-  dokumentasi
+  # List Tata Tertib GT
+
+  Mengambil daftar pasal tata tertib Guru Tugas (GT). Ini adalah route bersama yang terdaftar pada `/ugt/gt/` dan `/ugt/pjgt/`.
+
+  ## Request
+
+  - Method: `GET`
+  - URL:
+    - `{{url_ugt_gt}}/list/tatib-gt` (`/ugt/gt/list/tatib-gt`)
+    - `{{url_ugt_pjgt}}/list/tatib-gt` (`/ugt/pjgt/list/tatib-gt`)
+  - Auth: tidak diperlukan (publik)
+  - Header: `Accept: application/json`
+  - Query parameter / body: tidak ada
+
+  ## Respons Berhasil
+
+  Status: `200 OK`
+
+  ```json
+  {
+    "error": false,
+    "message": "Berhasil menampilkan data",
+    "type": "success",
+    "data": {
+      "tatib_gt": [
+        {
+          "pasal_nomor": "1",
+          "pasal_teks": "KEWAJIBAN"
+        },
+        {
+          "pasal_nomor": "1.01",
+          "pasal_teks": "Contoh isi pasal tata tertib GT."
+        }
+      ]
+    }
+  }
+  ```
+
+  Nilai di atas hanya contoh. Jika data belum tersedia, `data.tatib_gt` berupa array kosong (`[]`).
+
+  ### Penjelasan Field Response
+
+  | Field | Tipe | Keterangan |
+  | --- | --- | --- |
+  | `data.tatib_gt` | Array | Daftar pasal tata tertib GT yang diurutkan menaik berdasarkan `pasal_nomor`. |
+  | `data.tatib_gt[].pasal_nomor` | String | Nomor atau kode pasal. |
+  | `data.tatib_gt[].pasal_teks` | String \| Null | Isi/teks pasal tata tertib GT. |
 }

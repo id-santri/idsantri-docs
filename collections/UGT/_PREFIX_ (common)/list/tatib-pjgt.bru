@@ -15,5 +15,51 @@ headers {
 }
 
 docs {
-  dokumentasi
+  # List Tata Tertib PJGT
+
+  Mengambil daftar pasal tata tertib Penanggung Jawab Guru Tugas (PJGT). Ini adalah route bersama yang terdaftar pada `/ugt/gt/` dan `/ugt/pjgt/`.
+
+  ## Request
+
+  - Method: `GET`
+  - URL:
+    - `{{url_ugt_pjgt}}/list/tatib-pjgt` (`/ugt/pjgt/list/tatib-pjgt`)
+    - `{{url_ugt_gt}}/list/tatib-pjgt` (`/ugt/gt/list/tatib-pjgt`)
+  - Auth: tidak diperlukan (publik)
+  - Header: `Accept: application/json`
+  - Query parameter / body: tidak ada
+
+  ## Respons Berhasil
+
+  Status: `200 OK`
+
+  ```json
+  {
+    "error": false,
+    "message": "Berhasil menampilkan data",
+    "type": "success",
+    "data": {
+      "tatib_pjgt": [
+        {
+          "pasal_nomor": "1",
+          "pasal_teks": "KEWAJIBAN"
+        },
+        {
+          "pasal_nomor": "1.01",
+          "pasal_teks": "Contoh isi pasal tata tertib PJGT."
+        }
+      ]
+    }
+  }
+  ```
+
+  Nilai di atas hanya contoh. Jika data belum tersedia, `data.tatib_pjgt` berupa array kosong (`[]`).
+
+  ### Penjelasan Field Response
+
+  | Field | Tipe | Keterangan |
+  | --- | --- | --- |
+  | `data.tatib_pjgt` | Array | Daftar pasal tata tertib PJGT yang diurutkan menaik berdasarkan `pasal_nomor`. |
+  | `data.tatib_pjgt[].pasal_nomor` | String | Nomor atau kode pasal. |
+  | `data.tatib_pjgt[].pasal_teks` | String \| Null | Isi/teks pasal tata tertib PJGT. |
 }

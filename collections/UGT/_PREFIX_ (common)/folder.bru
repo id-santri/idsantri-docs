@@ -8,5 +8,18 @@ auth {
 }
 
 docs {
-  dokumentasi
+  # Endpoint Bersama UGT (`_PREFIX_` / Common)
+
+  Folder ini berisi endpoint bersama yang terdaftar pada kedua prefix:
+
+  - `/ugt/gt/` (`{{url_ugt_gt}}`)
+  - `/ugt/pjgt/` (`{{url_ugt_pjgt}}`)
+
+  Seluruh endpoint di folder ini bersifat publik (tanpa autentikasi) dan dapat diakses melalui salah satu prefix tersebut dengan format response yang sama.
+
+  ## Sub-folder
+
+  | Folder | Path | Keterangan |
+  | --- | --- | --- |
+  | `list` | `/ugt/{prefix}/list/*` | Daftar data referensi (bulan Hijriah, tata tertib PJGT, dan tata tertib GT). |
 }
