@@ -85,15 +85,18 @@ docs {
         ],
         "fasilitas": {
           "mck": 1,
-          "kamar": 3
+          "kamar": 3,
+          "keterangan": "Air MCK kurang lancar"
         },
         "hubungan": {
           "pjgt": 3,
-          "guru": 3
+          "guru": 3,
+          "keterangan": "Komunikasi berjalan baik"
         },
         "absensi": {
           "sakit": 0,
-          "izin": 3
+          "izin": 3,
+          "keterangan": null
         },
         "catatan": "Koreksi data usulan dan catatan kegiatan lapangan.",
         "created_at": "2026-12-05T08:00:00.000000Z",
@@ -110,9 +113,9 @@ docs {
   - `formal_mengajar`: Array of object penugasan mengajar formal (atau `null`).
   - `formal_bisyarah`: Object rincian bisyarah formal (atau `null`).
   - `kegiatan`: Array of object daftar kegiatan GT (`id`, `nama`, `siklus`, dan key tambahan opsional) (atau `null`).
-  - `fasilitas`: Object key-value penilaian fasilitas (integer 1–5).
-  - `hubungan`: Object key-value evaluasi hubungan sosial GT (integer 1–5).
-  - `absensi`: Object key-value rekap absensi (integer 0–31).
+  - `fasilitas`: Object key-value penilaian fasilitas (integer 1–5) beserta key opsional `keterangan` (`string` atau `null`).
+  - `hubungan`: Object key-value evaluasi hubungan sosial GT (integer 1–5) beserta key opsional `keterangan` (`string` atau `null`).
+  - `absensi`: Object key-value rekap absensi (integer 0–31) beserta key opsional `keterangan` (`string` atau `null`).
   - `catatan`: Catatan atau kendala lapangan dari GT (atau `null`).
   - `pjgt_id`: ID PJGT (Pengurus Jabatan GT) tempat GT bertugas, diambil dari data GT yang login.
   - `pjgt`: Data lengkap PJGT relasi (`id`, `nama`, `wilayah`, dst.) yang ditampilkan pada detail laporan.

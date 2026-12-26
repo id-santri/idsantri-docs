@@ -42,49 +42,54 @@ body:json {
     ],
     "fasilitas": {
       "mck": 1,
-      "kamar": 3
+      "kamar": 3,
+      "keterangan": "Kakusnya mampet"
     },
     "hubungan": {
       "pjgt": 3,
-      "guru": 3
+      "guru": 3,
+      "keterangan": "Komunikasi cukup baik"
     },
     "absensi": {
       "sakit": 0,
-      "izin": 3
+      "izin": 3,
+      "keterangan": "Izin keperluan keluarga"
     },
     "kepribadian": {
       "kerapian": 1,
       "kedisiplinan": 2,
-      "kesopanan": 3
-    },  
+      "kesopanan": 3,
+      "keterangan": "Terus dibimbing"
+    },
     "catatan": "Mati lampu berhari-hari"
   }
 }
 
 docs {
-  # Memperbarui Laporan GT Berdasarkan ID
+  # Memperbarui Laporan PJGT Berdasarkan ID
   
-  Memperbarui data isi laporan bulanan yang sebelumnya telah dikirimkan oleh GT.
+  Memperbarui data isi laporan bulanan `owner: "pjgt"` yang sebelumnya telah dikirimkan oleh PJGT.
   
   ## Syarat Memperbarui Laporan
   
   Untuk dapat mengupdate laporan:
-  1. Record laporan harus merupakan **milik GT yang sedang login**.
-  2. Konfigurasi periode laporan saat ini maupun target `config_id` baru **tidak boleh berstatus terkunci** (`locked: false`). Pengecekan kunci konfigurasi saat ini dijalankan sebelum validasi payload.
-  3. Tahun ajaran pada `config_id` harus sama dengan tahun ajaran penugasan GT.
+  1. Record laporan harus berstatus `owner: "pjgt"` dan merupakan **milik PJGT yang sedang login**.
+  2. GT pada laporan tersebut harus masih termasuk GT binaan PJGT pada tahun ajaran hijriah aktif.
+  3. Konfigurasi periode laporan saat ini maupun target `config_id` baru **tidak boleh berstatus terkunci** (`locked: false`).
+  4. Tahun ajaran pada `config_id` harus sama dengan tahun ajaran penugasan GT.
   
   ## Cara Menggunakan di Bruno
   
-  1. Ambil ID laporan milik Anda dari hasil `index (get all)` atau saat `store`.
-  2. Sesuaikan ID pada path URL (`/laporan/:id`), misalnya `/laporan/10`.
+  1. Ambil ID laporan milik Anda dari hasil `index (get all)` (`data.config[].laporan_pjgt[].id`) atau saat `store`.
+  2. Sesuaikan ID pada path URL (`/laporan/:id`), misalnya `/laporan/2`.
   3. Perbarui nilai-nilai field pada Body JSON.
   4. Kirim request `PUT`.
   
   ## Request
   
   - **Method**: `PUT`
-  - **URL**: `{{url_ugt_gt}}/laporan/:id`
-  - **Auth**: Bearer token (`token_ugt_gt`) via inherit
+  - **URL**: `{{url_ugt_pjgt}}/laporan/:id`
+  - **Auth**: Bearer token (`token_ugt_pjgt`) via inherit
   - **Headers**:
     - `Accept: application/json`
     - `Content-Type: application/json`
@@ -99,10 +104,13 @@ docs {
   | `formal_mengajar` | Array of Objects / Null | Tidak (nullable) | Daftar penugasan mengajar formal dengan struktur item sama seperti `diniyah_mengajar`. |
   | `formal_bisyarah` | Object / Null | Tidak (nullable) | Object asosiatif rincian bisyarah formal (`nominal` nullable integer min `0`, `tgl_terima` nullable date; key tambahan opsional). |
   | `kegiatan` | Array of Objects / Null | Tidak (nullable) | Daftar kegiatan GT. Jika diisi, tiap item wajib object asosiatif dengan `id` (wajib), `nama` (string, wajib), dan `siklus` (string, wajib); key tambahan opsional. |
-  | `fasilitas` | Object | **Ya** | Object asosiatif key-value bebas (`fasilitas.*`), nilai `integer` `1`–`5` (disimpan sebagai integer). |
-  | `hubungan` | Object | **Ya** | Object asosiatif key-value bebas (`hubungan.*`), nilai `integer` `1`–`5` (disimpan sebagai integer). |
-  | `absensi` | Object | **Ya** | Object asosiatif key-value bebas (`absensi.*`), nilai `integer` `0`–`31`. |
-  | `catatan` | String / Null | Tidak (nullable) | Catatan atau kendala lapangan dari GT. |
+  | `fasilitas` | Object | **Ya** | Object asosiatif key-value bebas (`fasilitas.*`), nilai key penilaian `integer` `1`–`5` (disimpan sebagai integer). Key opsional `keterangan` bertipe `string` / `null`. |
+  | `hubungan` | Object | **Ya** | Object asosiatif key-value bebas (`hubungan.*`), nilai key penilaian `integer` `1`–`5` (disimpan sebagai integer). Key opsional `keterangan` bertipe `string` / `null`. |
+  | `absensi` | Object | **Ya** | Object asosiatif key-value bebas (`absensi.*`), nilai key absensi `integer` `0`–`31` (disimpan sebagai integer). Key opsional `keterangan` bertipe `string` / `null`. |
+  | `kepribadian` | Object | **Ya** | Object asosiatif key-value bebas (`kepribadian.*`), nilai key penilaian `integer` `1`–`5` (disimpan sebagai integer). Key opsional `keterangan` bertipe `string` / `null`. |
+  | `catatan` | String / Null | Tidak (nullable) | Catatan atau evaluasi tambahan dari PJGT. |
+  
+  > **Catatan**: Server selalu memaksa `gt_id` tetap memakai GT milik laporan saat ini, serta mempertahankan `pjgt_id` dan `owner: "pjgt"`. Key opsional `keterangan` tidak di-cast ke integer dan disimpan di akhir object.
   
   ## Respons Berhasil
   
@@ -115,9 +123,11 @@ docs {
     "type": "success",
     "data": {
       "laporan": {
-        "id": 10,
+        "id": 2,
         "config_id": "1447-1448-11",
-        "gt_id": 189,
+        "owner": "pjgt",
+        "gt_id": 192,
+        "pjgt_id": 9,
         "diniyah_mengajar": [
           {
             "id": 11,
@@ -143,15 +153,24 @@ docs {
         ],
         "fasilitas": {
           "mck": 1,
-          "kamar": 3
+          "kamar": 3,
+          "keterangan": "Kakusnya mampet"
         },
         "hubungan": {
           "pjgt": 3,
-          "guru": 3
+          "guru": 3,
+          "keterangan": "Komunikasi cukup baik"
         },
         "absensi": {
           "sakit": 0,
-          "izin": 3
+          "izin": 3,
+          "keterangan": "Izin keperluan keluarga"
+        },
+        "kepribadian": {
+          "kerapian": 1,
+          "kedisiplinan": 2,
+          "kesopanan": 3,
+          "keterangan": "Terus dibimbing"
         },
         "catatan": "Mati lampu berhari-hari",
         "created_at": "2026-12-05T08:15:00.000000Z",
@@ -165,9 +184,11 @@ docs {
   
   - **`401 Unauthorized`**: Token Bearer tidak valid atau sesi login kedaluwarsa.
   - **`403 Forbidden`**:
-    - `Data laporan bukan milik Anda.` &mdash; Laporan dengan ID tersebut adalah milik GT lain.
+    - `Data laporan bukan milik Anda.` &mdash; Laporan berstatus `owner: "gt"` atau milik PJGT lain.
     - `Laporan sudah terkunci.` &mdash; Jadwal pengisian laporan periode saat ini atau target `config_id` sudah ditutup sehingga tidak dapat diubah lagi.
-  - **`404 Not Found`**: ID laporan tidak ditemukan pada database.
-  - **`409 Conflict`**: `Anda sudah mengisi laporan sebelumnya.` &mdash; Terjadi jika mengubah `config_id` ke periode yang sudah pernah diisi oleh GT tersebut.
-  - **`422 Unprocessable Entity`**: Validasi gagal (field wajib kosong/salah tipe/di luar rentang, `config_id` tidak ditemukan, atau `Tahun ajaran GT dan konfigurasi laporan tidak sesuai.`).
+  - **`404 Not Found`**:
+    - `Data tidak ditemukan` &mdash; ID laporan tidak ditemukan pada database.
+    - `Data GT tidak ditemukan untuk PJGT pada tahun ajaran ini.` &mdash; GT pada laporan tidak lagi termasuk GT binaan tahun ajaran aktif.
+  - **`409 Conflict`**: `Anda sudah mengisi laporan sebelumnya.` &mdash; Terjadi jika mengubah `config_id` ke periode yang sudah memiliki laporan PJGT untuk GT tersebut.
+  - **`422 Unprocessable Entity`**: Validasi gagal (field wajib kosong/salah tipe/di luar rentang, `keterangan` bukan string/null, `config_id` tidak ditemukan, atau `Tahun ajaran GT dan konfigurasi laporan tidak sesuai.`).
 }

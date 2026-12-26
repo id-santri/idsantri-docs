@@ -60,15 +60,18 @@ body:json {
     "fasilitas": {
       "mck": 1,
       "kamar": 3,
-      "makan": 5
+      "makan": 5,
+      "keterangan": "Air MCK kurang lancar"
     },
     "hubungan": {
       "pjgt": 4,
-      "guru": 3
+      "guru": 3,
+      "keterangan": "Komunikasi berjalan baik"
     },
     "absensi": {
       "sakit": 1,
-      "izin": 3
+      "izin": 3,
+      "keterangan": null
     },
     "catatan": "Terdapat insiden kekerasan kepada guru"
   }
@@ -106,9 +109,9 @@ docs {
   | `formal_mengajar` | Array of Objects / Null | Tidak (nullable) | Daftar penugasan mengajar formal. Struktur tiap item sama dengan `diniyah_mengajar` (`id`, `status`, `tingkat`, `kelas` wajib). |
   | `formal_bisyarah` | Object / Null | Tidak (nullable) | Object asosiatif rincian bisyarah formal (`nominal` nullable integer min `0`, `tgl_terima` nullable date; key tambahan opsional). |
   | `kegiatan` | Array of Objects / Null | Tidak (nullable) | Daftar kegiatan GT. Jika diisi, tiap item wajib object asosiatif dengan `id` (wajib), `nama` (string, wajib), dan `siklus` (string, wajib); key tambahan opsional. |
-  | `fasilitas` | Object | **Ya** | Object asosiatif key-value bebas (`fasilitas.*`). Seluruh nilai wajib `integer` antara `1`–`5` (disimpan sebagai integer). |
-  | `hubungan` | Object | **Ya** | Object asosiatif key-value bebas (`hubungan.*`). Seluruh nilai wajib `integer` antara `1`–`5` (disimpan sebagai integer). |
-  | `absensi` | Object | **Ya** | Object asosiatif key-value bebas (`absensi.*`). Seluruh nilai wajib `integer` antara `0`–`31`. |
+  | `fasilitas` | Object | **Ya** | Object asosiatif key-value bebas (`fasilitas.*`). Seluruh nilai key penilaian wajib `integer` antara `1`–`5` (disimpan sebagai integer). Key opsional `keterangan` bertipe `string` / `null`. |
+  | `hubungan` | Object | **Ya** | Object asosiatif key-value bebas (`hubungan.*`). Seluruh nilai key penilaian wajib `integer` antara `1`–`5` (disimpan sebagai integer). Key opsional `keterangan` bertipe `string` / `null`. |
+  | `absensi` | Object | **Ya** | Object asosiatif key-value bebas (`absensi.*`). Seluruh nilai key absensi wajib `integer` antara `0`–`31` (disimpan sebagai integer). Key opsional `keterangan` bertipe `string` / `null`. |
   | `catatan` | String / Null | Tidak (nullable) | Catatan atau kendala lapangan yang disampaikan oleh GT. |
 
   > **PENTING**: Jangan mengirimkan `gt_id` maupun `pjgt_id` pada body request. Sistem akan menimpa dan menyuntikkan `gt_id` dari JWT claims GT yang sedang login, serta menyuntikkan `pjgt_id` dari data PJGT milik GT tersebut.
@@ -171,15 +174,18 @@ docs {
         "fasilitas": {
           "mck": 1,
           "kamar": 3,
-          "makan": 5
+          "makan": 5,
+          "keterangan": "Air MCK kurang lancar"
         },
         "hubungan": {
           "pjgt": 4,
-          "guru": 3
+          "guru": 3,
+          "keterangan": "Komunikasi berjalan baik"
         },
         "absensi": {
           "sakit": 1,
-          "izin": 3
+          "izin": 3,
+          "keterangan": null
         },
         "catatan": "Terdapat insiden kekerasan kepada guru",
         "created_at": "2026-12-05T08:15:00.000000Z",
@@ -199,5 +205,5 @@ docs {
   - **`422 Unprocessable Entity`**:
     - `config_id` tidak dikirim atau tidak terdaftar di database.
     - `Tahun ajaran GT dan konfigurasi laporan tidak sesuai.` &mdash; Tahun ajaran `config_id` berbeda dengan tahun ajaran GT yang sedang login.
-    - Field wajib (`fasilitas`, `hubungan`, `absensi`) tidak ada, bukan object asosiatif, atau nilai di luar tipe/rentang (misal `fasilitas`/`hubungan` bukan 1–5, `absensi` bukan 0–31, `diniyah_bisyarah.nominal` negatif, atau `tgl_terima` bukan tanggal valid).
+    - Field wajib (`fasilitas`, `hubungan`, `absensi`) tidak ada, bukan object asosiatif, atau nilai di luar tipe/rentang (misal `fasilitas`/`hubungan` bukan 1–5, `absensi` bukan 0–31, `keterangan` bukan string/null, `diniyah_bisyarah.nominal` negatif, atau `tgl_terima` bukan tanggal valid).
 }

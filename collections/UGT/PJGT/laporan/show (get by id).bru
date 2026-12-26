@@ -15,22 +15,22 @@ headers {
 }
 
 docs {
-  # Detail Laporan GT Berdasarkan ID
+  # Detail Laporan PJGT Berdasarkan ID
   
-  Mengambil rincian data laporan bulanan yang pernah dikirimkan oleh GT berdasarkan ID record laporan (`ugt_laporan_gt.id`).
+  Mengambil rincian data laporan bulanan `owner: "pjgt"` milik PJGT yang login berdasarkan ID record laporan (`ugt_laporan.id`), lengkap dengan relasi `gt.santri`.
   
   ## Cara Menggunakan di Bruno
   
-  1. Pastikan variabel `token_ugt_gt` berisi token JWT GT yang valid.
-  2. Dapatkan ID laporan dari hasil request `index (get all)` (kolom `data.laporan[].id`).
-  3. Ganti angka ID pada path URL (`/laporan/:id`), misalnya `/laporan/7`.
+  1. Pastikan variabel `token_ugt_pjgt` berisi token JWT PJGT yang valid.
+  2. Dapatkan ID laporan dari hasil request `index (get all)` (`data.config[].laporan_pjgt[].id`).
+  3. Ganti angka ID pada path URL (`/laporan/:id`), misalnya `/laporan/2`.
   4. Kirim request `GET`.
   
   ## Request
   
   - **Method**: `GET`
-  - **URL**: `{{url_ugt_gt}}/laporan/:id`
-  - **Auth**: Bearer token (`token_ugt_gt`) via inherit
+  - **URL**: `{{url_ugt_pjgt}}/laporan/:id`
+  - **Auth**: Bearer token (`token_ugt_pjgt`) via inherit
   - **Headers**:
     - `Accept: application/json`
   - **Body**: Tidak ada
@@ -46,14 +46,19 @@ docs {
     "type": "success",
     "data": {
       "laporan": {
-        "id": 7,
+        "id": 2,
         "config_id": "1447-1448-11",
-        "gt_id": 189,
+        "owner": "pjgt",
+        "gt_id": 192,
         "pjgt_id": 9,
-        "pjgt": {
-          "id": 9,
-          "nama": "PJGT Cabang Pusat",
-          "wilayah": "Jakarta"
+        "gt": {
+          "id": 192,
+          "th_ajaran_h": "1447-1448",
+          "santri_id": 1234,
+          "santri": {
+            "id": 1234,
+            "nama": "Ahmad Fulani"
+          }
         },
         "diniyah_mengajar": [
           {
@@ -85,15 +90,24 @@ docs {
         ],
         "fasilitas": {
           "mck": 1,
-          "kamar": 3
+          "kamar": 3,
+          "keterangan": "Air MCK kurang lancar"
         },
         "hubungan": {
           "pjgt": 3,
-          "guru": 3
+          "guru": 3,
+          "keterangan": "Komunikasi berjalan baik"
         },
         "absensi": {
           "sakit": 0,
-          "izin": 3
+          "izin": 3,
+          "keterangan": null
+        },
+        "kepribadian": {
+          "kerapian": 4,
+          "kedisiplinan": 3,
+          "kesopanan": 5,
+          "keterangan": "Sangat amanah"
         },
         "catatan": "Koreksi data usulan dan catatan kegiatan lapangan.",
         "created_at": "2026-12-05T08:00:00.000000Z",
@@ -105,24 +119,25 @@ docs {
   
   ### Penjelasan Struktur Data
   
+  - `owner`: Bernilai `"pjgt"`.
   - `diniyah_mengajar`: Array of object penugasan mengajar diniyah (`id`, `status`, `tingkat`, `kelas`, dan key tambahan opsional) (atau `null`).
   - `diniyah_bisyarah`: Object rincian bisyarah diniyah (`nominal`, `tgl_terima`, dan key tambahan opsional) (atau `null`).
   - `formal_mengajar`: Array of object penugasan mengajar formal (atau `null`).
   - `formal_bisyarah`: Object rincian bisyarah formal (atau `null`).
   - `kegiatan`: Array of object daftar kegiatan GT (`id`, `nama`, `siklus`, dan key tambahan opsional) (atau `null`).
-  - `fasilitas`: Object key-value penilaian fasilitas (integer 1–5).
-  - `hubungan`: Object key-value evaluasi hubungan sosial GT (integer 1–5).
-  - `absensi`: Object key-value rekap absensi (integer 0–31).
-  - `catatan`: Catatan atau kendala lapangan dari GT (atau `null`).
-  - `pjgt_id`: ID PJGT (Pengurus Jabatan GT) tempat GT bertugas, diambil dari data GT yang login.
-  - `pjgt`: Data lengkap PJGT relasi (`id`, `nama`, `wilayah`, dst.) yang ditampilkan pada detail laporan.
+  - `fasilitas`: Object key-value penilaian fasilitas (integer 1–5) beserta key opsional `keterangan` (`string` atau `null`).
+  - `hubungan`: Object key-value evaluasi hubungan sosial GT (integer 1–5) beserta key opsional `keterangan` (`string` atau `null`).
+  - `absensi`: Object key-value rekap absensi (integer 0–31) beserta key opsional `keterangan` (`string` atau `null`).
+  - `kepribadian`: Object key-value penilaian kepribadian GT oleh PJGT (integer 1–5) beserta key opsional `keterangan` (`string` atau `null`).
+  - `catatan`: Catatan atau evaluasi tambahan dari PJGT (atau `null`).
+  - `gt`: Data relasi GT beserta objek `santri` terkait.
   - `locked`: Status apakah periode laporan ini sudah terkunci atau masih bisa diedit.
   
   ## Respons Gagal & Penanganannya
   
   - **`401 Unauthorized`**: Token tidak valid atau sesi login kedaluwarsa.
   - **`403 Forbidden`**:
-    - `Data laporan bukan milik Anda.` &mdash; Record laporan dengan ID tersebut ada, namun milik GT lain. GT dilarang melihat laporan milik orang lain.
+    - `Data laporan bukan milik Anda.` &mdash; Record laporan berstatus `owner: "gt"` atau milik PJGT lain.
   - **`404 Not Found`**:
     - `Data tidak ditemukan` &mdash; Record laporan dengan ID tersebut tidak ditemukan pada database.
 }

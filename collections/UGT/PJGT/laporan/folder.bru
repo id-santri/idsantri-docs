@@ -12,20 +12,22 @@ auth:bearer {
 }
 
 docs {
-  # Laporan Bulanan GT (Guru Tugas)
+  # Laporan Bulanan PJGT (Penanggung Jawab Guru Tugas)
   
-  Folder ini berisi koleksi request untuk mengelola laporan evaluasi bulanan GT. Seluruh request berada di bawah middleware `jwt` dan membutuhkan Bearer token GT yang valid (`{{token_ugt_gt}}`).
+  Folder ini berisi koleksi request untuk mengelola laporan evaluasi bulanan yang dibuat oleh PJGT terhadap GT binaan pada tahun ajaran aktif. Seluruh request berada di bawah middleware `jwt` dan membutuhkan Bearer token PJGT yang valid (`{{token_ugt_pjgt}}`).
   
-  ## Konsep & Aturan Bisnis Laporan GT
+  ## Konsep & Aturan Bisnis Laporan PJGT
   
   ### 1. Autentikasi & Kepemilikan Laporan
-  - Identitas GT didapatkan secara otomatis dari klaim `sub.gt_id` pada JWT token. Client **tidak perlu** mengirimkan `gt_id` pada payload maupun URL (bila dikirim, tetap ditimpa nilai JWT).
-  - Seorang GT **hanya berhak** mengakses, mengedit, dan menghapus laporan miliknya sendiri. Mengakses ID laporan milik GT lain akan menghasilkan response `403 Forbidden` (`Data laporan bukan milik Anda.`).
+  - Identitas PJGT didapatkan secara otomatis dari klaim `sub.pjgt_id` pada JWT token. Server otomatis menyuntikkan `pjgt_id` dan `owner: "pjgt"` (nilai dari client diabaikan).
+  - Saat membuat laporan (`store`), client **wajib** mengirimkan `gt_id` milik PJGT tersebut pada tahun ajaran hijriah aktif.
+  - Saat memperbarui laporan (`update`), `gt_id` dipaksa tetap memakai `gt_id` laporan yang sedang diperbarui.
+  - PJGT **hanya berhak** mengakses, mengedit, dan menghapus laporan miliknya sendiri dengan `owner: "pjgt"`. Mengakses laporan `owner: "gt"` atau milik PJGT lain akan menghasilkan `403 Forbidden` (`Data laporan bukan milik Anda.`).
   
   ### 2. Konfigurasi Laporan Bulanan (`config_id`)
   - Admin menentukan kalender jadwal laporan bulanan melalui konfigurasi laporan (`ugt_laporan_config`).
   - Setiap periode laporan memiliki kode unik, misalnya: `1447-1448-01` (Tahun ajaran 1447-1448, Bulan ke-1).
-  - Satu GT **hanya boleh mengirimkan 1 laporan** untuk setiap konfigurasi (`config_id`). Mengirimkan laporan kedua pada konfigurasi yang sama akan ditolak dengan `409 Conflict` (`Anda sudah mengisi laporan sebelumnya.`).
+  - Satu pasangan `(config_id, gt_id, owner)` hanya boleh memiliki 1 laporan. Mengirimkan laporan PJGT kedua pada konfigurasi dan GT yang sama akan ditolak dengan `409 Conflict` (`Anda sudah mengisi laporan sebelumnya.`). Laporan PJGT tetap bisa dibuat meski laporan GT untuk pasangan yang sama sudah ada.
   - Tahun ajaran konfigurasi (`th_ajaran_h`) harus sama persis dengan tahun ajaran penugasan GT. Jika berbeda, sistem menolak dengan `422 Unprocessable Entity` (`Tahun ajaran GT dan konfigurasi laporan tidak sesuai.`).
   
   ### 3. Status Terkunci (`locked`)
@@ -33,39 +35,40 @@ docs {
   - Jika tanggal hari ini berada di luar rentang tanggal tersebut, maka laporan berstatus **terkunci** (`locked: true`).
   - Laporan yang berstatus terkunci **tidak dapat dibuat, diubah, maupun dihapus** (mengembalikan `403 Forbidden` dengan pesan `Laporan sudah terkunci.`).
   
-  ### 4. Struktur Data Laporan GT
-  Data laporan bulanan (`store` dan `update`) menggunakan format JSON sesuai `UgtLaporanGt::validationsRules()`:
+  ### 4. Struktur Data Laporan PJGT
+  Data laporan bulanan (`store` dan `update`) menggunakan format JSON sesuai `UgtLaporan::validationsRules(UgtLaporan::OWNER_PJGT)`:
   - `config_id` (String, wajib): Kode konfigurasi periode laporan (contoh: `"1447-1448-11"`).
+  - `gt_id` (Integer, wajib saat `store`): ID GT binaan milik PJGT pada tahun ajaran aktif (saat `update`, ditimpa otomatis oleh server).
   - `diniyah_mengajar` (Array of Objects | Null, opsional): Daftar penugasan mengajar diniyah. Tiap item berupa object asosiatif dengan field wajib `id`, `status` (string), `tingkat` (string), `kelas` (string), serta field tambahan opsional (misal `sex_murid`).
   - `diniyah_bisyarah` (Object | Null, opsional): Rincian bisyarah diniyah berupa object asosiatif dengan `nominal` (integer `>= 0`, nullable) dan `tgl_terima` (tanggal valid, nullable), serta field tambahan opsional (misal `tepat_waktu`).
   - `formal_mengajar` (Array of Objects | Null, opsional): Daftar penugasan mengajar formal. Tiap item mengikuti struktur `diniyah_mengajar`.
   - `formal_bisyarah` (Object | Null, opsional): Rincian bisyarah formal berupa object asosiatif dengan `nominal` (integer `>= 0`, nullable) dan `tgl_terima` (tanggal valid, nullable), serta field tambahan opsional.
   - `kegiatan` (Array of Objects | Null, opsional): Daftar kegiatan GT. Tiap item berupa object asosiatif dengan field wajib `id`, `nama` (string), `siklus` (string), serta field tambahan opsional.
-  - `fasilitas` (Object, wajib): Penilaian kondisi fasilitas dalam bentuk object key-value bebas (`{"mck": 1, "kamar": 3}`), seluruh nilai integer rentang `1`–`5`.
-  - `hubungan` (Object, wajib): Evaluasi hubungan sosial GT dalam bentuk object key-value bebas (`{"pjgt": 4, "guru": 3}`), seluruh nilai integer rentang `1`–`5`.
-  - `absensi` (Object, wajib): Rekap absensi dalam bentuk object key-value bebas (`{"sakit": 1, "izin": 3}`), seluruh nilai integer rentang `0`–`31`.
-  - `catatan` (String | Null, opsional): Catatan atau kendala lapangan dari GT.
+  - `fasilitas` (Object, wajib): Penilaian kondisi fasilitas dalam bentuk object key-value bebas (`{"mck": 1, "kamar": 3, "keterangan": "..."}`). Seluruh key penilaian wajib integer rentang `1`–`5`; key opsional `keterangan` bertipe `string | null`.
+  - `hubungan` (Object, wajib): Evaluasi hubungan sosial GT dalam bentuk object key-value bebas (`{"pjgt": 4, "guru": 3, "keterangan": "..."}`). Seluruh key penilaian wajib integer rentang `1`–`5`; key opsional `keterangan` bertipe `string | null`.
+  - `absensi` (Object, wajib): Rekap absensi dalam bentuk object key-value bebas (`{"sakit": 1, "izin": 3, "keterangan": "..."}`). Seluruh key absensi wajib integer rentang `0`–`31`; key opsional `keterangan` bertipe `string | null`.
+  - `kepribadian` (Object, wajib khusus PJGT): Penilaian kepribadian GT dalam bentuk object key-value bebas (`{"kerapian": 1, "kedisiplinan": 3, "kesopanan": 5, "keterangan": "..."}`). Seluruh key penilaian wajib integer rentang `1`–`5`; key opsional `keterangan` bertipe `string | null`.
+  - `catatan` (String | Null, opsional): Catatan atau evaluasi tambahan dari PJGT.
   
-  > Catatan: Field bertipe object (`diniyah_bisyarah`, `formal_bisyarah`, `fasilitas`, `hubungan`, `absensi`, serta tiap item `diniyah_mengajar.*` / `formal_mengajar.*` / `kegiatan.*`) wajib berupa JSON object asosiatif, bukan array/list numerik. Pada field wildcard (`fasilitas`, `hubungan`, `absensi`), nama key bebas ditentukan oleh frontend selama tipe dan rentang nilainya sesuai aturan.
+  > Catatan: Field bertipe object (`diniyah_bisyarah`, `formal_bisyarah`, `fasilitas`, `hubungan`, `absensi`, `kepribadian`, serta tiap item `diniyah_mengajar.*` / `formal_mengajar.*` / `kegiatan.*`) wajib berupa JSON object asosiatif, bukan array/list numerik. Pada field wildcard (`fasilitas`, `hubungan`, `absensi`, `kepribadian`), nama key bebas ditentukan oleh frontend selama tipe dan rentang nilainya sesuai aturan. Key opsional `keterangan` tidak di-cast ke integer (tetap disimpan sebagai `string` atau `null` dan diletakkan di akhir object).
   
-  ## Alur Kerja Pengisian Laporan oleh GT
+  ## Alur Kerja Pengisian Laporan oleh PJGT
   
   ```
-  1. Login via guest route (request-otp & verify-otp)
-     -> Token tersimpan di {{token_ugt_gt}}
+  1. Login via guest route PJGT
+     -> Token tersimpan di {{token_ugt_pjgt}}
                  │
                  ▼
-  2. GET /ugt/gt/laporan (index)
-     -> Melihat daftar bulan laporan pada tahun ajaran aktif
-     -> Cek apakah sudah lapor (id != null) dan apakah periode terkunci (locked: true/false)
+  2. GET /ugt/pjgt/laporan (index)
+     -> Melihat profil PJGT, daftar GT binaan tahun aktif, dan daftar config laporan beserta laporan_pjgt
                  │
                  ▼
-  3. POST /ugt/gt/laporan (store)
-     -> Isi laporan untuk config_id yang belum diisi dan belum terkunci
+  3. POST /ugt/pjgt/laporan (store)
+     -> Isi laporan untuk gt_id & config_id yang belum diisi dan belum terkunci
                  │
                  ▼
-  4. GET /ugt/gt/laporan/:id (show)
-     -> Melihat kembali detail data laporan yang telah dikirim
+  4. GET /ugt/pjgt/laporan/:id (show)
+     -> Melihat kembali detail data laporan PJGT beserta relasi gt.santri
                  │
          ┌───────┴───────┐
          ▼               ▼
@@ -78,13 +81,13 @@ docs {
   
   | Request | Method | Endpoint | Kegunaan | Body |
   | --- | --- | --- | --- | --- |
-  | `index (get all)` | `GET` | `/ugt/gt/laporan` | Menampilkan seluruh daftar periode laporan tahun ajaran aktif beserta status pengisian dan status kunci (`locked`). | Tidak ada |
-  | `show (get by id)` | `GET` | `/ugt/gt/laporan/:id` | Menampilkan detail lengkap satu record laporan milik GT berdasarkan ID laporan. | Tidak ada |
-  | `store (create laporan)` | `POST` | `/ugt/gt/laporan` | Mengirim data laporan bulanan baru untuk konfigurasi periode tertentu. | JSON data laporan |
-  | `update (update laporan by id)` | `PUT` | `/ugt/gt/laporan/:id` | Memperbarui isi data laporan yang sudah pernah dikirim. | JSON data laporan |
-  | `destroy (delete Laporan by id)` | `DELETE` | `/ugt/gt/laporan/:id` | Menghapus record laporan bulanan yang telah dikirim. | Tidak ada |
+  | `index (get all)` | `GET` | `/ugt/pjgt/laporan` | Menampilkan profil PJGT, daftar GT tahun aktif, dan konfigurasi laporan beserta `laporan_pjgt`. | Tidak ada |
+  | `show (get by id)` | `GET` | `/ugt/pjgt/laporan/:id` | Menampilkan detail lengkap satu record laporan PJGT beserta relasi `gt.santri`. | Tidak ada |
+  | `store (create laporan)` | `POST` | `/ugt/pjgt/laporan` | Mengirim data laporan bulanan PJGT baru untuk GT binaan tertentu. | JSON data laporan |
+  | `update (update laporan by id)` | `PUT` | `/ugt/pjgt/laporan/:id` | Memperbarui isi data laporan PJGT yang sudah pernah dikirim. | JSON data laporan |
+  | `destroy (delete Laporan by id)` | `DELETE` | `/ugt/pjgt/laporan/:id` | Menghapus record laporan bulanan PJGT yang telah dikirim. | Tidak ada |
   
   ## Penanganan Autentikasi di Bruno
   
-  Semua request pada folder ini mewarisi autentikasi Bearer token dari setting folder (`auth: inherit`). Pastikan environment aktif memiliki token yang valid pada variabel `token_ugt_gt`. Jika token kedaluwarsa (`401 Unauthorized`), jalankan kembali alur login pada folder `guest`.
+  Semua request pada folder ini mewarisi autentikasi Bearer token dari setting folder (`auth: inherit`). Pastikan environment aktif memiliki token yang valid pada variabel `token_ugt_pjgt`. Jika token kedaluwarsa (`401 Unauthorized`), jalankan kembali alur login pada folder `guest`.
 }

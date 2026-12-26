@@ -42,15 +42,19 @@ body:json {
     ],
     "fasilitas": {
       "mck": 1,
-      "kamar": 3
+      "kamar": "4",
+      "makan": "4",
+      "keterangan": "Kakusnya mampet"
     },
     "hubungan": {
       "pjgt": 3,
-      "guru": 3
+      "guru": 3,
+      "keterangan": "Komunikasi cukup baik"
     },
     "absensi": {
       "sakit": 0,
-      "izin": 3
+      "izin": 3,
+      "keterangan": "Izin keperluan keluarga"
     },
     "catatan": "Mati lampu berhari-hari"
   }
@@ -94,9 +98,9 @@ docs {
   | `formal_mengajar` | Array of Objects / Null | Tidak (nullable) | Daftar penugasan mengajar formal dengan struktur item sama seperti `diniyah_mengajar`. |
   | `formal_bisyarah` | Object / Null | Tidak (nullable) | Object asosiatif rincian bisyarah formal (`nominal` nullable integer min `0`, `tgl_terima` nullable date; key tambahan opsional). |
   | `kegiatan` | Array of Objects / Null | Tidak (nullable) | Daftar kegiatan GT. Jika diisi, tiap item wajib object asosiatif dengan `id` (wajib), `nama` (string, wajib), dan `siklus` (string, wajib); key tambahan opsional. |
-  | `fasilitas` | Object | **Ya** | Object asosiatif key-value bebas (`fasilitas.*`), nilai `integer` `1`–`5` (disimpan sebagai integer). |
-  | `hubungan` | Object | **Ya** | Object asosiatif key-value bebas (`hubungan.*`), nilai `integer` `1`–`5` (disimpan sebagai integer). |
-  | `absensi` | Object | **Ya** | Object asosiatif key-value bebas (`absensi.*`), nilai `integer` `0`–`31`. |
+  | `fasilitas` | Object | **Ya** | Object asosiatif key-value bebas (`fasilitas.*`), nilai key penilaian `integer` `1`–`5` (disimpan sebagai integer). Key opsional `keterangan` bertipe `string` / `null`. |
+  | `hubungan` | Object | **Ya** | Object asosiatif key-value bebas (`hubungan.*`), nilai key penilaian `integer` `1`–`5` (disimpan sebagai integer). Key opsional `keterangan` bertipe `string` / `null`. |
+  | `absensi` | Object | **Ya** | Object asosiatif key-value bebas (`absensi.*`), nilai key absensi `integer` `0`–`31` (disimpan sebagai integer). Key opsional `keterangan` bertipe `string` / `null`. |
   | `catatan` | String / Null | Tidak (nullable) | Catatan atau kendala lapangan dari GT. |
   
   ## Respons Berhasil
@@ -138,15 +142,19 @@ docs {
         ],
         "fasilitas": {
           "mck": 1,
-          "kamar": 3
+          "kamar": 4,
+          "makan": 4,
+          "keterangan": "Kakusnya mampet"
         },
         "hubungan": {
           "pjgt": 3,
-          "guru": 3
+          "guru": 3,
+          "keterangan": "Komunikasi cukup baik"
         },
         "absensi": {
           "sakit": 0,
-          "izin": 3
+          "izin": 3,
+          "keterangan": "Izin keperluan keluarga"
         },
         "catatan": "Mati lampu berhari-hari",
         "created_at": "2026-12-05T08:15:00.000000Z",
